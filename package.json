@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "build:ui": "cd static/ui && npm run build",
     "build": "npm run typecheck && npm run build:ui && npm run test",
+    "preview:local": "npx esbuild scripts/local-preview.ts --bundle --platform=node --format=cjs --outfile=dist/local-preview.cjs && node dist/local-preview.cjs",
     "lint:forge": "./scripts/forge.sh lint"
   },
   "dependencies": {

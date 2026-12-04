@@ -4,7 +4,7 @@
 
 ## MIT-Licensed Inspiration & Reference Materials
 
-The municipal ADU regulatory skill markdown references (`skills/permit-code-auditor/references/`) and sample Placentia plan-check workflow fixtures (`src/engine/seedPlacentia.ts`) are adapted in accordance with the **MIT License** from:
+The municipal ADU regulatory skill markdown references (`skills/permit-code-auditor/references/`), sample Placentia plan-check workflow fixtures (`src/engine/seedPlacentia.ts`), and daylight "Magic Dirt" architectural frontend design tokens, component patterns, and ADU miniature illustrations (`static/ui/public/images/adu/`, `static/ui/src/`) are adapted in accordance with the **MIT License** from:
 
 - **CrossBeam Permits** (`mikeOnBreeze/cc-crossbeam`)
   - Copyright (c) 2026 Michael Brown

@@ -46,6 +46,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               width={220}
               height={170}
               loading="lazy"
+              decoding="async"
             />
           </div>
           <div className="cb-icon-title">
@@ -90,6 +91,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               width={220}
               height={170}
               loading="lazy"
+              decoding="async"
             />
           </div>
           <div className="cb-icon-title">
@@ -156,6 +158,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             width={68}
             height={68}
             loading="lazy"
+            decoding="async"
             className="cb-row-thumb"
           />
           <div className="cb-row-info">

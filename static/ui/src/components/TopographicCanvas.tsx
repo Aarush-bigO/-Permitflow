@@ -182,9 +182,16 @@ export const TopographicCanvas: React.FC = () => {
     let panPhase = 0;
     let lastTs = 0;
     let rafId: number | null = null;
+    let textCollectRafId: number | null = null;
     let textBoxes: TextBox[] = [];
     let isSkippedByVisibility = false;
     const rings: PulseRing[] = [];
+    let cachedThemeHsl = {
+      line: '36 20% 49%',
+      detail: '35 25% 35%',
+      light: '209 71% 61%',
+      accent: '13 84% 69%',
+    };
 
     const sampleElevation = (wx: number, wy: number) => {
       const nx = wx / 430;
@@ -201,12 +208,13 @@ export const TopographicCanvas: React.FC = () => {
 
     const readThemeHsl = () => {
       const cs = getComputedStyle(document.documentElement);
-      return {
+      cachedThemeHsl = {
         line: cs.getPropertyValue('--topo-line').trim() || '36 20% 49%',
         detail: cs.getPropertyValue('--topo-detail').trim() || '35 25% 35%',
         light: cs.getPropertyValue('--topo-light').trim() || '209 71% 61%',
         accent: cs.getPropertyValue('--topo-mark').trim() || '13 84% 69%',
       };
+      return cachedThemeHsl;
     };
 
     const collectTextBoxes = () => {
@@ -224,6 +232,15 @@ export const TopographicCanvas: React.FC = () => {
         }
       });
       textBoxes = nextBoxes;
+    };
+
+    // Coalesce scroll & DOM mutation measurements into a single rAF to prevent layout thrashing
+    const scheduleCollectTextBoxes = () => {
+      if (textCollectRafId !== null || document.hidden || isSkippedByVisibility) return;
+      textCollectRafId = window.requestAnimationFrame(() => {
+        textCollectRafId = null;
+        collectTextBoxes();
+      });
     };
 
     const rebuildLayerCaches = () => {
@@ -305,9 +322,17 @@ export const TopographicCanvas: React.FC = () => {
       rafId = null;
       if (document.hidden || isSkippedByVisibility) return;
 
-      const dt = lastTs ? Math.min(48, ts - lastTs) : 16;
-      lastTs = ts;
+      const dt = lastTs ? Math.min(80, ts - lastTs) : 16;
+      const isInteractive =
+        pointer.alpha > 0.015 || pointer.targetAlpha > 0 || rings.length > 0;
       const reduce = reduceMotionQuery.matches;
+
+      // Throttle resting ambient drift to ~24fps to save battery, snapping to 60fps on interaction
+      if (!reduce && !isInteractive && lastTs !== 0 && ts - lastTs < 42) {
+        rafId = window.requestAnimationFrame(drawFrame);
+        return;
+      }
+      lastTs = ts;
 
       if (!reduce) {
         panPhase += dt * 0.00028;
@@ -326,7 +351,7 @@ export const TopographicCanvas: React.FC = () => {
       const cacheW = vw + OVERSCAN * 2;
       const cacheH = vh + OVERSCAN * 2;
 
-      const palette = readThemeHsl();
+      const palette = cachedThemeHsl;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
 
@@ -510,7 +535,7 @@ export const TopographicCanvas: React.FC = () => {
       }
     };
 
-    const mutationObserver = new MutationObserver(() => collectTextBoxes());
+    const mutationObserver = new MutationObserver(() => scheduleCollectTextBoxes());
     mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     rebuildLayerCaches();
@@ -521,12 +546,13 @@ export const TopographicCanvas: React.FC = () => {
     document.addEventListener('pointerleave', handlePointerLeave, { passive: true });
     window.addEventListener('permitflow:topo-pulse', handlePulseEvent);
     window.addEventListener('resize', handleResizeOrScroll, { passive: true });
-    window.addEventListener('scroll', collectTextBoxes, { passive: true, capture: true });
+    window.addEventListener('scroll', scheduleCollectTextBoxes, { passive: true, capture: true });
     document.addEventListener('visibilitychange', handleVisibility);
     canvas.addEventListener('contentvisibilityautostatechange', handleContentVis);
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (textCollectRafId !== null) window.cancelAnimationFrame(textCollectRafId);
       if (resizeTimer) window.clearTimeout(resizeTimer);
       mutationObserver.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
@@ -534,7 +560,7 @@ export const TopographicCanvas: React.FC = () => {
       document.removeEventListener('pointerleave', handlePointerLeave);
       window.removeEventListener('permitflow:topo-pulse', handlePulseEvent);
       window.removeEventListener('resize', handleResizeOrScroll);
-      window.removeEventListener('scroll', collectTextBoxes, { capture: true });
+      window.removeEventListener('scroll', scheduleCollectTextBoxes, { capture: true });
       document.removeEventListener('visibilitychange', handleVisibility);
       canvas.removeEventListener('contentvisibilityautostatechange', handleContentVis);
     };

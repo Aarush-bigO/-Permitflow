@@ -155,7 +155,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
             </svg>
           </div>
 
-          {annotations.length > 0 ? (
+          {annotations.length > 0 && (
             <div className="cb-dialog-section">
               <div className="cb-icon-title">
                 <Layers size={16} className="cb-text-moss" aria-hidden="true" />
@@ -178,31 +178,31 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
                 ))}
               </div>
             </div>
-          ) : (
-            <div className="cb-dialog-section">
-              <div className="cb-icon-title">
-                <ShieldCheck size={16} className="cb-text-moss" aria-hidden="true" />
-                <h2 className="heading-card">Linked Correction Items ({linkedCorrections.length})</h2>
-              </div>
-              {linkedCorrections.length === 0 ? (
-                <p className="cb-body-muted">
-                  Supporting discipline reference sheet indexed in the verified 15-sheet manifest
-                  (zero active redline exceptions on this sheet).
-                </p>
-              ) : (
-                <ul className="cb-plain-list">
-                  {linkedCorrections.map((c) => (
-                    <li key={c.itemNumber}>
-                      <strong>
-                        #{c.itemNumber} ({c.status}):
-                      </strong>{' '}
-                      {c.title} &mdash; {c.resolutionNotes}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
           )}
+
+          <div className="cb-dialog-section">
+            <div className="cb-icon-title">
+              <ShieldCheck size={16} className="cb-text-moss" aria-hidden="true" />
+              <h2 className="heading-card">Linked Correction Items ({linkedCorrections.length})</h2>
+            </div>
+            {linkedCorrections.length === 0 ? (
+              <p className="cb-body-muted">
+                Supporting discipline reference sheet indexed in the verified 15-sheet manifest
+                (zero active redline exceptions on this sheet).
+              </p>
+            ) : (
+              <ul className="cb-plain-list">
+                {linkedCorrections.map((c) => (
+                  <li key={c.itemNumber}>
+                    <strong>
+                      #{c.itemNumber} ({c.status}):
+                    </strong>{' '}
+                    {c.title} &mdash; {c.resolutionNotes}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           <div className="cb-dialog-foot">
             <button

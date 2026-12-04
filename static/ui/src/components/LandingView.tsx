@@ -6,7 +6,6 @@ import {
   Compass,
   Cpu,
   Database,
-  DollarSign,
   Eye,
   FileText,
   GitBranch,
@@ -17,11 +16,11 @@ import {
   Radio,
   Search,
   Server,
-  ShieldCheck,
   TrendingUp,
   Wrench,
 } from 'lucide-react';
-import type { BootstrapPayload } from '../types';
+import type { BootstrapPayload, SheetEntry } from '../types';
+import { SheetInspectorDialog } from './SheetInspectorDialog';
 
 interface LandingViewProps {
   data: BootstrapPayload;
@@ -47,7 +46,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
   const [loopStage, setLoopStage] = useState<number>(2);
   const [manualOverride, setManualOverride] = useState(false);
   const [promotedFlag, setPromotedFlag] = useState(true);
+  const [inspectedSheetId, setInspectedSheetId] = useState<string | null>(null);
   const scrubRef = useRef<HTMLElement | null>(null);
+  const inspectedSheet: SheetEntry | null = inspectedSheetId
+    ? project.sheets.find((s) => s.sheetId === inspectedSheetId) ?? null
+    : null;
 
   // Scroll-linked subtle progress indicator matching CrossBeam marketing-progress behavior
   useEffect(() => {
@@ -199,11 +202,22 @@ export const LandingView: React.FC<LandingViewProps> = ({
           {loopStage === 0 && (
             <div className="cb-loop-panel">
               <div className="cb-sheet-tabs-row">
-                <span className="cb-badge cb-badge-moss">A1 Site Plan</span>
-                <span className="cb-badge cb-badge-outline">A2 Floor Plan</span>
-                <span className="cb-badge cb-badge-outline">A3 Elevations</span>
-                <span className="cb-badge cb-badge-outline">S1 Framing</span>
-                <span className="cb-meta-sub cb-ml-auto">Sheet 4 of 15</span>
+                {[
+                  { id: 'A1', label: 'A1 Site Plan' },
+                  { id: 'A2', label: 'A2 Floor Plan' },
+                  { id: 'A3', label: 'A3 Elevations' },
+                  { id: 'S1', label: 'S1 Framing' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className="cb-sheet-chip"
+                    onClick={() => setInspectedSheetId(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+                <span className="cb-meta-sub cb-ml-auto">Click any sheet &middot; 15 indexed</span>
               </div>
               <div className="cb-dashed-intake">
                 <FileText size={26} className="cb-text-moss" aria-hidden="true" />
@@ -393,6 +407,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 width={280}
                 height={280}
                 loading="lazy"
+                decoding="async"
                 className="cb-cutaway-img"
               />
             </div>
@@ -606,7 +621,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
       {/* Skills Architecture & Guards */}
       <section className="cb-section">
-        <h2 className="heading-section">41 Files, Not One Prompt</h2>
+        <h2 className="heading-section">41 Reference Files, Not One Prompt</h2>
         <p className="cb-section-lead">
           The California ADU &amp; Plan-Check skill encodes the HCD ADU Handbook, Government Code
           &sect;&sect; 66310&ndash;66342, and Placentia checklists directly inside the Forge bundle.
@@ -640,11 +655,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </div>
           </div>
           <pre className="cb-tree-pre">{`skills/permit-code-auditor/
-├── SKILL.md            ← Decision tree router
-└── references/
-    ├── california/     (26 HCD Handbook files)
-    ├── placentia/      (checklists + ordinances)
-    └── crossbeam/      (intake & corrections guides)`}</pre>
+├── SKILL.md                  ← Decision tree router
+└── references/               (41 statutory files)
+    ├── common-building-codes.md  (CPC / CRC / ASCE core)
+    ├── california/           (28 HCD Handbook files)
+    └── placentia/            (12 checklists & ordinances)`}</pre>
         </div>
       </section>
 
@@ -750,6 +765,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </article>
         </div>
       </section>
+
+      <SheetInspectorDialog
+        sheet={inspectedSheet}
+        corrections={project.corrections}
+        allSheets={project.sheets}
+        onClose={() => setInspectedSheetId(null)}
+        onSelectSheet={setInspectedSheetId}
+      />
     </div>
   );
 };

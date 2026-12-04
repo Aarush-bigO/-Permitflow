@@ -59,11 +59,14 @@ interface ProjectWorkspaceViewProps {
   editSheets: string;
   editNotes: string;
   drainSize: 3 | 4 | 6;
+  waterMeter: '5/8' | '3/4' | '1' | '1.5';
   existingDfu: number;
   wcCount: number;
   ffe: number;
   neGrade: number;
+  nwGrade: number;
   seGrade: number;
+  swGrade: number;
   patioDist: number;
   soffit1Hr: boolean;
 
@@ -75,11 +78,14 @@ interface ProjectWorkspaceViewProps {
   onChangeEditSheets: (val: string) => void;
   onChangeEditNotes: (val: string) => void;
   onChangeDrainSize: (val: 3 | 4 | 6) => void;
+  onChangeWaterMeter: (val: '5/8' | '3/4' | '1' | '1.5') => void;
   onChangeExistingDfu: (val: number) => void;
   onChangeWcCount: (val: number) => void;
   onChangeFfe: (val: number) => void;
   onChangeNeGrade: (val: number) => void;
+  onChangeNwGrade: (val: number) => void;
   onChangeSeGrade: (val: number) => void;
+  onChangeSwGrade: (val: number) => void;
   onChangePatioDist: (val: number) => void;
   onChangeSoffit1Hr: (val: boolean) => void;
 
@@ -110,11 +116,14 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   editSheets,
   editNotes,
   drainSize,
+  waterMeter,
   existingDfu,
   wcCount,
   ffe,
   neGrade,
+  nwGrade,
   seGrade,
+  swGrade,
   patioDist,
   soffit1Hr,
   onBackToWorkspace,
@@ -125,11 +134,14 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   onChangeEditSheets,
   onChangeEditNotes,
   onChangeDrainSize,
+  onChangeWaterMeter,
   onChangeExistingDfu,
   onChangeWcCount,
   onChangeFfe,
   onChangeNeGrade,
+  onChangeNwGrade,
   onChangeSeGrade,
+  onChangeSwGrade,
   onChangePatioDist,
   onChangeSoffit1Hr,
   onStartAnimatedAnalysis,
@@ -202,6 +214,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             alt="Architectural ADU exterior preview"
             width={250}
             height={190}
+            decoding="async"
             className="cb-card-miniature"
           />
 
@@ -298,6 +311,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             alt="ADU model under analysis"
             width={220}
             height={175}
+            decoding="async"
             className="cb-card-miniature"
           />
           <h1 className="heading-section">
@@ -363,6 +377,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             alt="Completed ADU interior floor plan miniature"
             width={170}
             height={170}
+            decoding="async"
             className="cb-accent-miniature"
           />
           <h1 className="heading-display">
@@ -618,6 +633,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             alt="Permit ADU miniature"
             width={88}
             height={88}
+            decoding="async"
             className="cb-banner-thumb"
           />
           <div>
@@ -952,7 +968,25 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 >
                   <option value={3}>3&quot; (max 42 DFU)</option>
                   <option value={4}>4&quot; (max 216 DFU)</option>
-                  <option value={6}>6&quot; (max 720 DFU)</option>
+                  <option value={6}>6&quot; (max 620 DFU)</option>
+                </select>
+              </div>
+              <div className="cb-field">
+                <label htmlFor="calc-water-meter" className="cb-label">
+                  Water Meter Size
+                </label>
+                <select
+                  id="calc-water-meter"
+                  className="cb-input"
+                  value={waterMeter}
+                  onChange={(e) =>
+                    onChangeWaterMeter(e.target.value as '5/8' | '3/4' | '1' | '1.5')
+                  }
+                >
+                  <option value="5/8">5/8&quot; (~20 GPM)</option>
+                  <option value="3/4">3/4&quot; (~30 GPM)</option>
+                  <option value="1">1&quot; (~50 GPM)</option>
+                  <option value="1.5">1.5&quot; (~100 GPM)</option>
                 </select>
               </div>
               <div className="cb-field">
@@ -1007,7 +1041,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-ne" className="cb-label">
-                  NE Grade (ft, target 102.5)
+                  NE Grade (ft, target 102.6)
                 </label>
                 <input
                   id="calc-ne"
@@ -1016,6 +1050,19 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   className="cb-input"
                   value={neGrade}
                   onChange={(e) => onChangeNeGrade(Number(e.target.value))}
+                />
+              </div>
+              <div className="cb-field">
+                <label htmlFor="calc-nw" className="cb-label">
+                  NW Grade (ft, target 102.6)
+                </label>
+                <input
+                  id="calc-nw"
+                  type="number"
+                  step="0.05"
+                  className="cb-input"
+                  value={nwGrade}
+                  onChange={(e) => onChangeNwGrade(Number(e.target.value))}
                 />
               </div>
               <div className="cb-field">
@@ -1029,6 +1076,19 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   className="cb-input"
                   value={seGrade}
                   onChange={(e) => onChangeSeGrade(Number(e.target.value))}
+                />
+              </div>
+              <div className="cb-field">
+                <label htmlFor="calc-sw" className="cb-label">
+                  SW Grade (ft, target 102.3)
+                </label>
+                <input
+                  id="calc-sw"
+                  type="number"
+                  step="0.05"
+                  className="cb-input"
+                  value={swGrade}
+                  onChange={(e) => onChangeSwGrade(Number(e.target.value))}
                 />
               </div>
               <div className="cb-field">

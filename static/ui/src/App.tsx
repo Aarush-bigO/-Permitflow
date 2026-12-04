@@ -58,25 +58,41 @@ export const App: React.FC = () => {
   );
 
   const [drainSize, setDrainSize] = useState<3 | 4 | 6>(4);
+  const [waterMeter, setWaterMeter] = useState<'5/8' | '3/4' | '1' | '1.5'>('3/4');
   const [existingDfu, setExistingDfu] = useState(22);
   const [wcCount, setWcCount] = useState(1);
   const [ffe, setFfe] = useState(103.1);
   const [neGrade, setNeGrade] = useState(102.6);
+  const [nwGrade, setNwGrade] = useState(102.6);
   const [seGrade, setSeGrade] = useState(102.5);
+  const [swGrade, setSwGrade] = useState(102.3);
   const [patioDist, setPatioDist] = useState(3.5);
   const [soffit1Hr, setSoffit1Hr] = useState(true);
 
   const lastLocalMutationRef = useRef<number>(0);
+  const analysisTimersRef = useRef<number[]>([]);
+
+  const clearAnalysisTimers = () => {
+    for (const id of analysisTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    analysisTimersRef.current = [];
+  };
 
   const syncFormFields = (boot: BootstrapPayload) => {
     setDrainSize(boot.project.plumbing.existingDrainSizeInches);
+    setWaterMeter(boot.project.plumbing.waterMeterInches);
     setExistingDfu(boot.project.plumbing.existingDfuLoad);
     setWcCount(boot.project.plumbing.aduFixtures.water_closet ?? 1);
     setFfe(boot.project.grading.finishedFloorElevationFt);
     const ne = boot.project.grading.corners.find((c) => c.corner === 'NE');
+    const nw = boot.project.grading.corners.find((c) => c.corner === 'NW');
     const se = boot.project.grading.corners.find((c) => c.corner === 'SE');
+    const sw = boot.project.grading.corners.find((c) => c.corner === 'SW');
     if (ne) setNeGrade(ne.gradeElevationFt);
+    if (nw) setNwGrade(nw.gradeElevationFt);
     if (se) setSeGrade(se.gradeElevationFt);
+    if (sw) setSwGrade(sw.gradeElevationFt);
     setPatioDist(boot.project.fire.projectionDistanceToLineFt);
     setSoffit1Hr(boot.project.fire.projectionUnderside1HrRated);
   };
@@ -134,6 +150,7 @@ export const App: React.FC = () => {
       });
 
     return () => {
+      clearAnalysisTimers();
       if (unsubscribe) {
         unsubscribe().catch(() => undefined);
       }
@@ -288,6 +305,8 @@ export const App: React.FC = () => {
       const nextPlumbing = {
         ...data.project.plumbing,
         existingDrainSizeInches: drainSize,
+        waterMeterInches: waterMeter,
+        supplyLineInches: `${waterMeter}"`,
         existingDfuLoad: existingDfu,
         aduFixtures: { ...data.project.plumbing.aduFixtures, water_closet: wcCount },
         utilityRoutingShownOnPlan: true,
@@ -300,7 +319,9 @@ export const App: React.FC = () => {
         forReferenceOnlyStated: true,
         corners: data.project.grading.corners.map((c) => {
           if (c.corner === 'NE') return { ...c, gradeElevationFt: neGrade };
+          if (c.corner === 'NW') return { ...c, gradeElevationFt: nwGrade };
           if (c.corner === 'SE') return { ...c, gradeElevationFt: seGrade };
+          if (c.corner === 'SW') return { ...c, gradeElevationFt: swGrade };
           return c;
         }),
       };
@@ -420,15 +441,18 @@ export const App: React.FC = () => {
   };
 
   const handleStartAnimatedAnalysis = () => {
+    clearAnalysisTimers();
     setStage('analyzing');
     setPhaseIndex(0);
-    window.setTimeout(() => setPhaseIndex(1), 420);
-    window.setTimeout(() => setPhaseIndex(2), 840);
-    window.setTimeout(() => setPhaseIndex(3), 1260);
-    window.setTimeout(() => {
-      setStage('active');
-      setSubTab('gate');
-    }, 1700);
+    analysisTimersRef.current = [
+      window.setTimeout(() => setPhaseIndex(1), 420),
+      window.setTimeout(() => setPhaseIndex(2), 840),
+      window.setTimeout(() => setPhaseIndex(3), 1260),
+      window.setTimeout(() => {
+        setStage('active');
+        setSubTab('gate');
+      }, 1700),
+    ];
   };
 
   const handleDownloadBundle = () => {
@@ -595,11 +619,14 @@ export const App: React.FC = () => {
             editSheets={editSheets}
             editNotes={editNotes}
             drainSize={drainSize}
+            waterMeter={waterMeter}
             existingDfu={existingDfu}
             wcCount={wcCount}
             ffe={ffe}
             neGrade={neGrade}
+            nwGrade={nwGrade}
             seGrade={seGrade}
+            swGrade={swGrade}
             patioDist={patioDist}
             soffit1Hr={soffit1Hr}
             phaseIndex={phaseIndex}
@@ -611,11 +638,14 @@ export const App: React.FC = () => {
             onChangeEditSheets={setEditSheets}
             onChangeEditNotes={setEditNotes}
             onChangeDrainSize={setDrainSize}
+            onChangeWaterMeter={setWaterMeter}
             onChangeExistingDfu={setExistingDfu}
             onChangeWcCount={setWcCount}
             onChangeFfe={setFfe}
             onChangeNeGrade={setNeGrade}
+            onChangeNwGrade={setNwGrade}
             onChangeSeGrade={setSeGrade}
+            onChangeSwGrade={setSwGrade}
             onChangePatioDist={setPatioDist}
             onChangeSoffit1Hr={setSoffit1Hr}
             onStartAnimatedAnalysis={handleStartAnimatedAnalysis}

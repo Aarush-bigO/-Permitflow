@@ -258,5 +258,31 @@ describe('Forge Manifest, Runs-on-Atlassian, Rovo Skill & Entry Exports Invarian
     if (fs.existsSync(uiDistDir)) {
       expect(fs.existsSync(path.join(uiDistDir, 'index.html'))).toBe(true);
     }
+
+    // Skill directory file count & cross-reference invariant (SKILL.md + 41 references = 42 files)
+    const countMd = (dir: string): number =>
+      fs.readdirSync(dir, { withFileTypes: true }).reduce((acc, entry) => {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) return acc + countMd(full);
+        return entry.name.endsWith('.md') ? acc + 1 : acc;
+      }, 0);
+    expect(countMd(path.join(ROOT, 'skills', 'permit-code-auditor'))).toBe(42);
+    expect(countMd(path.join(ROOT, 'skills', 'permit-code-auditor', 'references'))).toBe(41);
+
+    // Every resolver invoked by App.tsx must exist in both Forge resolver.ts and local-preview.ts
+    const appSrc = fs.readFileSync(path.join(uiRootDir, 'src', 'App.tsx'), 'utf8');
+    const resolverSrc = fs.readFileSync(path.join(ROOT, 'src', 'forge', 'resolver.ts'), 'utf8');
+    const previewSrc = fs.readFileSync(path.join(ROOT, 'scripts', 'local-preview.ts'), 'utf8');
+    const invokedKeys = new Set(
+      Array.from(
+        appSrc.matchAll(/callPermitResolver(?:<[^>]*>)?\(\s*'([^']+)'/gs),
+        (m) => m[1],
+      ),
+    );
+    expect(invokedKeys.size).toBeGreaterThanOrEqual(8);
+    for (const key of invokedKeys) {
+      expect(resolverSrc).toContain(`resolver.define('${key}'`);
+      expect(previewSrc).toContain(`case '${key}':`);
+    }
   });
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { BookOpen, Eye, LayoutGrid, Wrench } from 'lucide-react';
 import {
   callPermitResolver,
@@ -18,9 +18,15 @@ import type {
 } from './types';
 import { PermitLogo } from './components/PermitLogo';
 import { LandingView } from './components/LandingView';
-import { WorkspaceView } from './components/WorkspaceView';
-import { ProjectWorkspaceView } from './components/ProjectWorkspaceView';
 import { TopographicCanvas } from './components/TopographicCanvas';
+
+const loadWorkspaceView = () =>
+  import('./components/WorkspaceView').then((m) => ({ default: m.WorkspaceView }));
+const loadProjectWorkspaceView = () =>
+  import('./components/ProjectWorkspaceView').then((m) => ({ default: m.ProjectWorkspaceView }));
+
+const WorkspaceView = lazy(loadWorkspaceView);
+const ProjectWorkspaceView = lazy(loadProjectWorkspaceView);
 
 type ProjectStage = 'ready' | 'analyzing' | 'active' | 'results';
 
@@ -144,6 +150,17 @@ export const App: React.FC = () => {
         if (boot.issueKey && boot.teamworkGraph?.source === 'TEAMWORK_GRAPH') {
           setView('project');
           setStage('active');
+        } else {
+          // Warm secondary route chunks gently after landing view renders
+          const warm = () => {
+            void loadWorkspaceView();
+            void loadProjectWorkspaceView();
+          };
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(warm, { timeout: 1500 });
+          } else {
+            window.setTimeout(warm, 600);
+          }
         }
         try {
           unsubscribe = await subscribePermitChannel(
@@ -640,79 +657,83 @@ export const App: React.FC = () => {
         )}
 
         {view === 'workspace' && (
-          <WorkspaceView
-            data={data}
-            busy={busy}
-            onShowcase={handleOpenShowcase}
-            onRunLive={handleRunLive}
-            onOpenProjectDirect={() => {
-              navigateView('project');
-              setStage('active');
-            }}
-          />
+          <Suspense fallback={<div className="cb-loading-shell"><p className="cb-body-muted">Loading roles...</p></div>}>
+            <WorkspaceView
+              data={data}
+              busy={busy}
+              onShowcase={handleOpenShowcase}
+              onRunLive={handleRunLive}
+              onOpenProjectDirect={() => {
+                navigateView('project');
+                setStage('active');
+              }}
+            />
+          </Suspense>
         )}
 
         {view === 'project' && (
-          <ProjectWorkspaceView
-            data={data}
-            perspective={perspective}
-            stage={stage}
-            subTab={subTab}
-            dossierTab={dossierTab}
-            dossierPreview={dossierPreview}
-            realtimeEvents={realtimeEvents}
-            busy={busy}
-            banner={banner}
-            editItemNumber={editItemNumber}
-            editSheets={editSheets}
-            editNotes={editNotes}
-            drainSize={drainSize}
-            drainSlope={drainSlope}
-            waterMeter={waterMeter}
-            existingDfu={existingDfu}
-            wcCount={wcCount}
-            ffe={ffe}
-            neGrade={neGrade}
-            nwGrade={nwGrade}
-            seGrade={seGrade}
-            swGrade={swGrade}
-            patioDist={patioDist}
-            soffit1Hr={soffit1Hr}
-            phaseIndex={phaseIndex}
-            onBackToWorkspace={() => navigateView('workspace')}
-            onSetStage={(nextStage) => {
-              setBanner(null);
-              setStage(nextStage);
-            }}
-            onSetSubTab={setSubTab}
-            onSetDossierTab={setDossierTab}
-            onSelectEditItem={handleSelectEditItem}
-            onChangeEditSheets={setEditSheets}
-            onChangeEditNotes={setEditNotes}
-            onChangeDrainSize={setDrainSize}
-            onChangeDrainSlope={setDrainSlope}
-            onChangeWaterMeter={setWaterMeter}
-            onChangeExistingDfu={setExistingDfu}
-            onChangeWcCount={setWcCount}
-            onChangeFfe={setFfe}
-            onChangeNeGrade={setNeGrade}
-            onChangeNwGrade={setNwGrade}
-            onChangeSeGrade={setSeGrade}
-            onChangeSwGrade={setSwGrade}
-            onChangePatioDist={setPatioDist}
-            onChangeSoffit1Hr={setSoffit1Hr}
-            onStartAnimatedAnalysis={handleStartAnimatedAnalysis}
-            onApplyFieldPackage={handleApplyFieldPackage}
-            onSeed={handleSeed}
-            onBindPermitIssue={handleBindPermitIssue}
-            onSpawnSubtasks={handleSpawnSubtasks}
-            onAskRovo={handleAskRovo}
-            onSaveCorrection={handleSaveCorrection}
-            onSaveCalculators={handleSaveCalculators}
-            onTamperDrill={handleTamperDrill}
-            onPublishDossier={() => void handlePublishDossier()}
-            onDownloadBundle={handleDownloadBundle}
-          />
+          <Suspense fallback={<div className="cb-loading-shell"><p className="cb-body-muted">Loading workspace...</p></div>}>
+            <ProjectWorkspaceView
+              data={data}
+              perspective={perspective}
+              stage={stage}
+              subTab={subTab}
+              dossierTab={dossierTab}
+              dossierPreview={dossierPreview}
+              realtimeEvents={realtimeEvents}
+              busy={busy}
+              banner={banner}
+              editItemNumber={editItemNumber}
+              editSheets={editSheets}
+              editNotes={editNotes}
+              drainSize={drainSize}
+              drainSlope={drainSlope}
+              waterMeter={waterMeter}
+              existingDfu={existingDfu}
+              wcCount={wcCount}
+              ffe={ffe}
+              neGrade={neGrade}
+              nwGrade={nwGrade}
+              seGrade={seGrade}
+              swGrade={swGrade}
+              patioDist={patioDist}
+              soffit1Hr={soffit1Hr}
+              phaseIndex={phaseIndex}
+              onBackToWorkspace={() => navigateView('workspace')}
+              onSetStage={(nextStage) => {
+                setBanner(null);
+                setStage(nextStage);
+              }}
+              onSetSubTab={setSubTab}
+              onSetDossierTab={setDossierTab}
+              onSelectEditItem={handleSelectEditItem}
+              onChangeEditSheets={setEditSheets}
+              onChangeEditNotes={setEditNotes}
+              onChangeDrainSize={setDrainSize}
+              onChangeDrainSlope={setDrainSlope}
+              onChangeWaterMeter={setWaterMeter}
+              onChangeExistingDfu={setExistingDfu}
+              onChangeWcCount={setWcCount}
+              onChangeFfe={setFfe}
+              onChangeNeGrade={setNeGrade}
+              onChangeNwGrade={setNwGrade}
+              onChangeSeGrade={setSeGrade}
+              onChangeSwGrade={setSwGrade}
+              onChangePatioDist={setPatioDist}
+              onChangeSoffit1Hr={setSoffit1Hr}
+              onStartAnimatedAnalysis={handleStartAnimatedAnalysis}
+              onApplyFieldPackage={handleApplyFieldPackage}
+              onSeed={handleSeed}
+              onBindPermitIssue={handleBindPermitIssue}
+              onSpawnSubtasks={handleSpawnSubtasks}
+              onAskRovo={handleAskRovo}
+              onSaveCorrection={handleSaveCorrection}
+              onSaveCalculators={handleSaveCalculators}
+              onTamperDrill={handleTamperDrill}
+              onPublishDossier={() => void handlePublishDossier()}
+              onDownloadBundle={handleDownloadBundle}
+            />
+          </Suspense>
         )}
       </main>
 

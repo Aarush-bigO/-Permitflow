@@ -166,6 +166,12 @@ export const TopographicCanvas: React.FC = () => {
     let cols = 0;
     let rows = 0;
     let fieldData = new Float32Array(0);
+    let cachedMinVal = 0;
+    let cachedMaxVal = 1;
+    let cachedCacheW = 0;
+    let cachedCacheH = 0;
+    let detailBuilt = false;
+    let detailIdleHandle: number | null = null;
     let labelAnchors: Array<{ x: number; y: number; text: string }> = [];
 
     const pointer = {
@@ -275,6 +281,12 @@ export const TopographicCanvas: React.FC = () => {
         }
       }
 
+      cachedMinVal = minVal;
+      cachedMaxVal = maxVal;
+      cachedCacheW = cacheW;
+      cachedCacheH = cacheH;
+      detailBuilt = false;
+
       const palette = readThemeHsl();
       labelAnchors = [];
 
@@ -302,20 +314,25 @@ export const TopographicCanvas: React.FC = () => {
         }
       }
 
-      if (detailCtx) {
-        detailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        detailCtx.clearRect(0, 0, cacheW, cacheH);
-        const start = Math.floor(minVal / STEP_DETAIL) * STEP_DETAIL;
-        for (let th = start, idx = 0; th <= maxVal; th += STEP_DETAIL, idx += 1) {
-          const isIndex = idx % 4 === 0;
-          detailCtx.strokeStyle = isIndex
-            ? `hsl(${palette.detail} / 0.44)`
-            : `hsl(${palette.line} / 0.30)`;
-          detailCtx.lineWidth = isIndex ? 1.25 : 0.9;
-          traceContours(detailCtx, fieldData, cols, rows, CELL, th);
-        }
-      }
       collectTextBoxes();
+    };
+
+    // Defer high-density hover spotlight contour extraction until idle or first hover
+    const ensureDetailLayer = () => {
+      if (detailBuilt || !detailCtx || fieldData.length === 0) return;
+      detailBuilt = true;
+      const palette = cachedThemeHsl;
+      detailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      detailCtx.clearRect(0, 0, cachedCacheW, cachedCacheH);
+      const start = Math.floor(cachedMinVal / STEP_DETAIL) * STEP_DETAIL;
+      for (let th = start, idx = 0; th <= cachedMaxVal; th += STEP_DETAIL, idx += 1) {
+        const isIndex = idx % 4 === 0;
+        detailCtx.strokeStyle = isIndex
+          ? `hsl(${palette.detail} / 0.44)`
+          : `hsl(${palette.line} / 0.30)`;
+        detailCtx.lineWidth = isIndex ? 1.25 : 0.9;
+        traceContours(detailCtx, fieldData, cols, rows, CELL, th);
+      }
     };
 
     const drawFrame = (ts: number) => {
@@ -402,6 +419,7 @@ export const TopographicCanvas: React.FC = () => {
         ctx.fillStyle = glow;
         ctx.fillRect(pointer.x - radius, pointer.y - radius, radius * 2, radius * 2);
 
+        ensureDetailLayer();
         ctx.globalAlpha = pointer.alpha;
         ctx.drawImage(detailOffscreen, offsetX - panX * 0.35, offsetY - panY * 0.35, cacheW, cacheH);
         ctx.restore();
@@ -541,6 +559,18 @@ export const TopographicCanvas: React.FC = () => {
     rebuildLayerCaches();
     scheduleFrame();
 
+    if (typeof window.requestIdleCallback === 'function') {
+      detailIdleHandle = window.requestIdleCallback(() => {
+        detailIdleHandle = null;
+        ensureDetailLayer();
+      }, { timeout: 1200 });
+    } else {
+      detailIdleHandle = window.setTimeout(() => {
+        detailIdleHandle = null;
+        ensureDetailLayer();
+      }, 400);
+    }
+
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     document.addEventListener('pointerleave', handlePointerLeave, { passive: true });
@@ -554,6 +584,13 @@ export const TopographicCanvas: React.FC = () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (textCollectRafId !== null) window.cancelAnimationFrame(textCollectRafId);
       if (resizeTimer) window.clearTimeout(resizeTimer);
+      if (detailIdleHandle !== null) {
+        if (typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(detailIdleHandle);
+        } else {
+          window.clearTimeout(detailIdleHandle);
+        }
+      }
       mutationObserver.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);

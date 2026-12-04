@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Brain,
@@ -27,7 +27,10 @@ import type {
 } from '../types';
 import { CriticalPathSvg } from './CriticalPathSvg';
 import { MarkdownProse } from './MarkdownProse';
-import { SheetInspectorDialog } from './SheetInspectorDialog';
+
+const SheetInspectorDialog = lazy(() =>
+  import('./SheetInspectorDialog').then((m) => ({ default: m.SheetInspectorDialog })),
+);
 
 const CONTRACTOR_PHASES = [
   'Read Plan Set',
@@ -165,8 +168,25 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   const appUuid = data.appId?.split('/').pop() ?? 'local-preview';
   const phases = perspective === 'city' ? CITY_PHASES : CONTRACTOR_PHASES;
   const [inspectedSheetId, setInspectedSheetId] = useState<string | null>(null);
-  const selectedCorrection = project.corrections.find((c) => c.itemNumber === editItemNumber);
-  const failingPlumbingFindings = readiness.plumbing.findings.filter((f) => f.severity === 'BLOCKER');
+  const [sheetModalLoaded, setSheetModalLoaded] = useState(false);
+
+  const openSheet = (id: string) => {
+    setSheetModalLoaded(true);
+    setInspectedSheetId(id);
+  };
+
+  const selectedCorrection = useMemo(
+    () => project.corrections.find((c) => c.itemNumber === editItemNumber),
+    [project.corrections, editItemNumber],
+  );
+  const failingPlumbingFindings = useMemo(
+    () => readiness.plumbing.findings.filter((f) => f.severity === 'BLOCKER'),
+    [readiness.plumbing.findings],
+  );
+  const verifiedCount = useMemo(
+    () => project.corrections.filter((c) => c.status === 'VERIFIED' || c.status === 'CLOSED').length,
+    [project.corrections],
+  );
 
   const inspectedSheet: SheetEntry | null = inspectedSheetId
     ? project.sheets.find((s) => s.sheetId === inspectedSheetId) ?? null
@@ -251,7 +271,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <button
                   type="button"
                   className="cb-sheet-chip cb-ml-auto"
-                  onClick={() => setInspectedSheetId('CS')}
+                  onClick={() => openSheet('CS')}
                 >
                   Inspect Plan Sheets
                 </button>
@@ -285,13 +305,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </div>
         </div>
 
-        <SheetInspectorDialog
-          sheet={inspectedSheet}
-          corrections={project.corrections}
-          allSheets={project.sheets}
-          onClose={() => setInspectedSheetId(null)}
-          onSelectSheet={setInspectedSheetId}
-        />
+        {sheetModalLoaded && (
+          <Suspense fallback={null}>
+            <SheetInspectorDialog
+              sheet={inspectedSheet}
+              corrections={project.corrections}
+              allSheets={project.sheets}
+              onClose={() => setInspectedSheetId(null)}
+              onSelectSheet={setInspectedSheetId}
+            />
+          </Suspense>
+        )}
       </div>
     );
   }
@@ -479,7 +503,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               <div className="cb-status-chip cb-chip-moss">
                 <CheckCircle2 size={15} aria-hidden="true" />
                 <span>
-                  {project.corrections.filter((c) => c.status === 'VERIFIED' || c.status === 'CLOSED').length}{' '}
+                  {verifiedCount}{' '}
                   items verified
                 </span>
               </div>
@@ -501,7 +525,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   key={sid}
                   type="button"
                   className="cb-sheet-chip"
-                  onClick={() => setInspectedSheetId(sid)}
+                  onClick={() => openSheet(sid)}
                 >
                   Inspect {sid}
                 </button>
@@ -563,13 +587,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </button>
         </div>
 
-        <SheetInspectorDialog
-          sheet={inspectedSheet}
-          corrections={project.corrections}
-          allSheets={project.sheets}
-          onClose={() => setInspectedSheetId(null)}
-          onSelectSheet={setInspectedSheetId}
-        />
+        {sheetModalLoaded && (
+          <Suspense fallback={null}>
+            <SheetInspectorDialog
+              sheet={inspectedSheet}
+              corrections={project.corrections}
+              allSheets={project.sheets}
+              onClose={() => setInspectedSheetId(null)}
+              onSelectSheet={setInspectedSheetId}
+            />
+          </Suspense>
+        )}
       </div>
     );
   }
@@ -924,7 +952,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                               key={sid}
                               type="button"
                               className="cb-sheet-chip"
-                              onClick={() => setInspectedSheetId(sid)}
+                              onClick={() => openSheet(sid)}
                             >
                               {sid}
                             </button>
@@ -1198,7 +1226,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                     key={s.sheetId}
                     type="button"
                     className="cb-sheet-chip"
-                    onClick={() => setInspectedSheetId(s.sheetId)}
+                    onClick={() => openSheet(s.sheetId)}
                   >
                     {s.sheetId}: {s.title}
                   </button>
@@ -1339,13 +1367,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         </div>
       )}
 
-      <SheetInspectorDialog
-        sheet={inspectedSheet}
-        corrections={project.corrections}
-        allSheets={project.sheets}
-        onClose={() => setInspectedSheetId(null)}
-        onSelectSheet={setInspectedSheetId}
-      />
+      {sheetModalLoaded && (
+        <Suspense fallback={null}>
+          <SheetInspectorDialog
+            sheet={inspectedSheet}
+            corrections={project.corrections}
+            allSheets={project.sheets}
+            onClose={() => setInspectedSheetId(null)}
+            onSelectSheet={setInspectedSheetId}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

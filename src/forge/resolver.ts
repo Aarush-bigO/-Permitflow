@@ -69,10 +69,15 @@ resolver.define('getBootstrap', async ({ payload, context }) => {
 
 resolver.define('seedSampleScenario', async ({ payload, context }) => {
   const mode = payload?.mode === 'reconciled' ? 'reconciled' : 'blocked';
-  const issueKey = getContextIssueKey(context as Record<string, any>);
+  const projectId =
+    typeof payload?.projectId === 'string' && payload.projectId.trim()
+      ? payload.projectId.trim()
+      : 'placentia-j25-434';
+  const store = new SqlPermitStore();
+  const existing = await store.getProject(projectId);
+  const issueKey = getContextIssueKey(context as Record<string, any>) ?? existing?.jiraIssueKey;
   const actor = (context as Record<string, any>)?.accountId ?? 'Forge Panel User';
-  const service = makeService();
-  const { project, readiness } = await service.seedSample(mode, actor, issueKey);
+  const { project, readiness } = await new PermitService(store).seedSample(mode, actor, issueKey);
 
   await broadcastPermitEvent({
     projectId: project.projectId,
@@ -253,21 +258,21 @@ resolver.define('spawnJiraSubtasks', async ({ payload, context }) => {
   }
 
   const res = await spawnDisciplineTasks(parentIssueKey, refreshed.corrections);
-  const updatedProject =
-    res.created.length > 0
-      ? await service.saveJiraSubtaskMapping(
-          refreshed.projectId,
-          res.created,
-          (context as Record<string, any>)?.accountId ?? 'Jira Panel',
-        )
-      : refreshed;
+  if (res.created.length === 0) {
+    return { ...res, issueKey: parentIssueKey, project: refreshed };
+  }
 
-  if (res.created.length > 0) {
-    await postJiraAuditComment(
+  const [updatedProject] = await Promise.all([
+    service.saveJiraSubtaskMapping(
+      refreshed.projectId,
+      res.created,
+      (context as Record<string, any>)?.accountId ?? 'Jira Panel',
+    ),
+    postJiraAuditComment(
       parentIssueKey,
       `PermitFlow created ${res.created.length} Jira task(s): ${res.created.map((c) => `#${c.itemNumber}: ${c.subtaskKey}`).join(', ')}`,
-    );
-  }
+    ),
+  ]);
   return { ...res, issueKey: parentIssueKey, project: updatedProject };
 });
 

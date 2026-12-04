@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 
 function renderInline(text: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
@@ -26,7 +26,7 @@ function renderInline(text: string): React.ReactNode[] {
   return nodes;
 }
 
-export const MarkdownProse: React.FC<{ markdown: string }> = ({ markdown }) => {
+function parseMarkdownBlocks(markdown: string): React.ReactNode[] {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
   const blocks: React.ReactNode[] = [];
   let i = 0;
@@ -176,5 +176,10 @@ export const MarkdownProse: React.FC<{ markdown: string }> = ({ markdown }) => {
     blocks.push(<p key={`p-${keyCounter++}`}>{renderInline(paraLines.join(' '))}</p>);
   }
 
+  return blocks;
+}
+
+export const MarkdownProse: React.FC<{ markdown: string }> = React.memo(({ markdown }) => {
+  const blocks = useMemo(() => parseMarkdownBlocks(markdown), [markdown]);
   return <div className="prose-permitflow">{blocks}</div>;
-};
+});

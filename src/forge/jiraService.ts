@@ -219,45 +219,52 @@ export async function spawnDisciplineTasks(
     )
     .slice(0, 4);
 
-  for (const item of actionable) {
-    const fields: Record<string, unknown> = {
-      project: { key: projectKey },
-      summary: `[PermitFlow #${item.itemNumber}] ${item.title} (${item.assignedRole})`,
-      description: {
-        type: 'doc',
-        version: 1,
-        content: [
-          {
-            type: 'paragraph',
-            content: [
-              {
-                type: 'text',
-                text: `Permit Correction #${item.itemNumber} (${item.affectedSheets.join(', ')}): ${item.originalWording}`,
-              },
-            ],
-          },
-        ],
-      },
-      issuetype: { name: subtaskTypeName ?? fallbackTaskTypeName },
-    };
-    if (subtaskTypeName) {
-      fields.parent = { key: parentIssueKey };
-    }
-
-    const createRes = await api.asUser().requestJira(route`/rest/api/3/issue`, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ fields }),
-    });
-    if (createRes.ok) {
-      const data = (await createRes.json()) as { key?: string };
-      if (data.key) {
-        created.push({ itemNumber: item.itemNumber, subtaskKey: data.key });
+  const results = await Promise.all(
+    actionable.map(async (item) => {
+      const fields: Record<string, unknown> = {
+        project: { key: projectKey },
+        summary: `[PermitFlow #${item.itemNumber}] ${item.title} (${item.assignedRole})`,
+        description: {
+          type: 'doc',
+          version: 1,
+          content: [
+            {
+              type: 'paragraph',
+              content: [
+                {
+                  type: 'text',
+                  text: `Permit Correction #${item.itemNumber} (${item.affectedSheets.join(', ')}): ${item.originalWording}`,
+                },
+              ],
+            },
+          ],
+        },
+        issuetype: { name: subtaskTypeName ?? fallbackTaskTypeName },
+      };
+      if (subtaskTypeName) {
+        fields.parent = { key: parentIssueKey };
       }
-    }
+
+      const createRes = await api.asUser().requestJira(route`/rest/api/3/issue`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ fields }),
+      });
+      if (createRes.ok) {
+        const data = (await createRes.json()) as { key?: string };
+        if (data.key) {
+          return { itemNumber: item.itemNumber, subtaskKey: data.key };
+        }
+      }
+      return null;
+    }),
+  );
+
+  for (const r of results) {
+    if (r) created.push(r);
   }
 
   return {

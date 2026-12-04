@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -17,8 +17,13 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { BootstrapPayload, SheetEntry } from '../types';
-import { ArchitectureInfoDialog } from './ArchitectureInfoDialog';
-import { SheetInspectorDialog } from './SheetInspectorDialog';
+
+const ArchitectureInfoDialog = lazy(() =>
+  import('./ArchitectureInfoDialog').then((m) => ({ default: m.ArchitectureInfoDialog })),
+);
+const SheetInspectorDialog = lazy(() =>
+  import('./SheetInspectorDialog').then((m) => ({ default: m.SheetInspectorDialog })),
+);
 
 interface LandingViewProps {
   data: BootstrapPayload;
@@ -46,7 +51,19 @@ export const LandingView: React.FC<LandingViewProps> = ({
   const [loopHovered, setLoopHovered] = useState(false);
   const [promotedFlag, setPromotedFlag] = useState(true);
   const [inspectedSheetId, setInspectedSheetId] = useState<string | null>(null);
+  const [sheetModalLoaded, setSheetModalLoaded] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [infoModalLoaded, setInfoModalLoaded] = useState(false);
+
+  const openSheet = (id: string) => {
+    setSheetModalLoaded(true);
+    setInspectedSheetId(id);
+  };
+
+  const openInfo = () => {
+    setInfoModalLoaded(true);
+    setInfoOpen(true);
+  };
   const scrubRef = useRef<HTMLElement | null>(null);
   const inspectedSheet: SheetEntry | null = inspectedSheetId
     ? project.sheets.find((s) => s.sheetId === inspectedSheetId) ?? null
@@ -138,7 +155,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             type="button"
             className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg"
             aria-label="Learn how PermitFlow works in plain English"
-            onClick={() => setInfoOpen(true)}
+            onClick={openInfo}
           >
             <Info size={16} aria-hidden="true" />
             How It Works
@@ -224,7 +241,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     key={tab.id}
                     type="button"
                     className="cb-sheet-chip"
-                    onClick={() => setInspectedSheetId(tab.id)}
+                    onClick={() => openSheet(tab.id)}
                   >
                     {tab.label}
                   </button>
@@ -668,19 +685,27 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </div>
       </section>
 
-      <SheetInspectorDialog
-        sheet={inspectedSheet}
-        corrections={project.corrections}
-        allSheets={project.sheets}
-        onClose={() => setInspectedSheetId(null)}
-        onSelectSheet={setInspectedSheetId}
-      />
+      {sheetModalLoaded && (
+        <Suspense fallback={null}>
+          <SheetInspectorDialog
+            sheet={inspectedSheet}
+            corrections={project.corrections}
+            allSheets={project.sheets}
+            onClose={() => setInspectedSheetId(null)}
+            onSelectSheet={setInspectedSheetId}
+          />
+        </Suspense>
+      )}
 
-      <ArchitectureInfoDialog
-        open={infoOpen}
-        onClose={() => setInfoOpen(false)}
-        onTryLive={onEnterWorkspace}
-      />
+      {infoModalLoaded && (
+        <Suspense fallback={null}>
+          <ArchitectureInfoDialog
+            open={infoOpen}
+            onClose={() => setInfoOpen(false)}
+            onTryLive={onEnterWorkspace}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

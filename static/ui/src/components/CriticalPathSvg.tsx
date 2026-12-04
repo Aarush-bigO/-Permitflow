@@ -5,7 +5,7 @@ interface CriticalPathSvgProps {
   readiness: ReadinessReport;
 }
 
-export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = ({ readiness }) => {
+export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = React.memo(({ readiness }) => {
   const ready = readiness.canResubmit;
   const archReady = readiness.grading.passed && readiness.fire.passed;
   const engReady = readiness.plumbing.passed;
@@ -152,4 +152,4 @@ export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = ({ readiness }) =
       </figcaption>
     </figure>
   );
-};
+});

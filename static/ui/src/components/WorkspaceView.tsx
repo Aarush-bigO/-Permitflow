@@ -43,8 +43,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <img
               src="./images/adu/adu-porch-exterior.png"
               alt="Single-story cottage ADU with covered porch"
-              width={220}
-              height={170}
+              width={160}
+              height={160}
               loading="lazy"
               decoding="async"
             />
@@ -88,8 +88,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <img
               src="./images/adu/adu-cottage-exterior.png"
               alt="Architectural ADU exterior model"
-              width={220}
-              height={170}
+              width={160}
+              height={160}
               loading="lazy"
               decoding="async"
             />
@@ -155,8 +155,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           <img
             src="./images/adu/adu-modern-exterior.png"
             alt="Placentia ADU miniature"
-            width={68}
-            height={68}
+            width={56}
+            height={56}
             loading="lazy"
             decoding="async"
             className="cb-row-thumb"

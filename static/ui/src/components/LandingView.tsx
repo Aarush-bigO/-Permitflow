@@ -45,6 +45,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   const { project, readiness } = data;
   const [loopStage, setLoopStage] = useState<number>(2);
   const [manualOverride, setManualOverride] = useState(false);
+  const [loopHovered, setLoopHovered] = useState(false);
   const [promotedFlag, setPromotedFlag] = useState(true);
   const [inspectedSheetId, setInspectedSheetId] = useState<string | null>(null);
   const scrubRef = useRef<HTMLElement | null>(null);
@@ -55,7 +56,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   // Scroll-linked subtle progress indicator driving the 4-stage inspection loop
   useEffect(() => {
     const el = scrubRef.current;
-    if (!el || manualOverride) return;
+    if (!el || manualOverride || loopHovered) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let rafId: number | null = null;
@@ -77,7 +78,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
       window.removeEventListener('scroll', onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [manualOverride]);
+  }, [manualOverride, loopHovered]);
 
   const selectStage = (idx: number) => {
     setManualOverride(true);
@@ -132,9 +133,15 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <Play size={16} aria-hidden="true" />
             Try It Live
           </button>
-          <a href="#loop-showcase" className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg">
+          <button
+            type="button"
+            className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg"
+            onClick={() => {
+              scrubRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
             See Demo Loop
-          </a>
+          </button>
           <a
             href="https://github.com/Aarush-bigO/-Permitflow"
             target="_blank"
@@ -173,7 +180,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
           from plan ingestion and CAD wireframe verification to deterministic Jira workflow gating.
         </p>
 
-        <article className="cb-card cb-loop-card">
+        <article
+          className="cb-card cb-loop-card"
+          onMouseEnter={() => setLoopHovered(true)}
+          onMouseLeave={() => setLoopHovered(false)}
+        >
           <div className="cb-loop-header">
             <div>
               <h3 className="heading-card">
@@ -229,14 +240,88 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </div>
           )}
 
-          {(loopStage === 1 || loopStage === 2) && (
+          {loopStage === 1 && (
+            <div className="cb-loop-panel cb-loop-grid">
+              <div className="cb-wireframe-box">
+                <svg
+                  viewBox="0 0 420 260"
+                  role="img"
+                  aria-label="Deterministic engineering envelope and property setback checks for Placentia J25-434"
+                  className="cb-wireframe-svg"
+                >
+                  <rect x="10" y="10" width="400" height="240" rx="6" fill="none" stroke="#c6d9c0" strokeWidth="1.2" />
+                  <line x1="26" y1="226" x2="340" y2="226" stroke="#c6d9c0" strokeWidth="1" strokeDasharray="3 3" />
+                  <text x="180" y="241" fontSize="9.5" textAnchor="middle" fill="#64748b" fontFamily="monospace">
+                    CPC TABLE 702.1 · CRC R401.3 · CRC R302.1 PHYSICS SWEEP
+                  </text>
+                  <rect x="44" y="42" width="210" height="150" fill="rgba(45,106,79,0.08)" stroke="#2e6b50" strokeWidth="1.5" />
+                  <text x="64" y="88" fontSize="10.5" fontWeight="700" fill="#1c1917">
+                    600 SQ FT DETACHED ADU
+                  </text>
+                  <text x="64" y="110" fontSize="9.5" fill="#2e6b50" fontFamily="monospace">
+                    Height: 14.5 ft (&le; 16 ft max)
+                  </text>
+                  <text x="64" y="128" fontSize="9.5" fill="#2e6b50" fontFamily="monospace">
+                    DFU: 22 ex + 12 ADU = 34 DFU
+                  </text>
+                  <text x="64" y="146" fontSize="9.5" fill="#dc2626" fontFamily="monospace">
+                    SE Corner Drop: -0.6&quot; (&lt; +2.4&quot;)
+                  </text>
+                  <rect x="254" y="64" width="66" height="92" fill="rgba(242,139,110,0.12)" stroke="#dc2626" strokeWidth="1.4" strokeDasharray="4 2" />
+                  <text x="287" y="105" textAnchor="middle" fontSize="9" fontWeight="700" fill="#991b1b">
+                    PATIO
+                  </text>
+                  <text x="287" y="118" textAnchor="middle" fontSize="8" fill="#991b1b">
+                    3.5 ft (&lt;5&apos;)
+                  </text>
+                </svg>
+              </div>
+
+              <div className="cb-findings-stack">
+                <div className="cb-finding-row cb-finding-fail">
+                  <span className="cb-pin-badge cb-pin-fail">CPC</span>
+                  <div className="cb-finding-text">
+                    <strong>Drainage Load: 34 / 42 DFU on 3&quot; (1.5% slope)</strong>
+                    <span>Verify 4&quot; ABS lateral &amp; 3/4&quot; water meter margin</span>
+                  </div>
+                  <span className="cb-badge cb-badge-coral">Blocked</span>
+                </div>
+                <div className="cb-finding-row cb-finding-fail">
+                  <span className="cb-pin-badge cb-pin-fail">CRC</span>
+                  <div className="cb-finding-text">
+                    <strong>Grading: SE Corner +103.15&apos; vs FFE 103.10&apos;</strong>
+                    <span>CRC R401.3 requires &ge;2% hardscape &amp; &ge;5% landscape fall</span>
+                  </div>
+                  <span className="cb-badge cb-badge-coral">Blocked</span>
+                </div>
+                <div className="cb-finding-row cb-finding-warn">
+                  <span className="cb-pin-badge cb-pin-warn">FIRE</span>
+                  <div className="cb-finding-text">
+                    <strong>Patio Eave Projection at 3.5 ft (&lt;5 ft line)</strong>
+                    <span>CRC R302.1 requires 1-hr Type X soffit rating</span>
+                  </div>
+                  <span className="cb-badge cb-badge-soil">Check</span>
+                </div>
+                <div className="cb-finding-row cb-finding-pass">
+                  <span className="cb-pin-badge cb-pin-pass">GOV</span>
+                  <div className="cb-finding-text">
+                    <strong>Gov. Code &sect;&sect; 66311.5 &amp; 66314 State Floor</strong>
+                    <span>Impact fees EXEMPT (&le;750 sq ft) &middot; 4&apos; setback compliant</span>
+                  </div>
+                  <span className="cb-badge cb-badge-moss">Pass</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {loopStage === 2 && (
             <div className="cb-loop-panel cb-loop-grid">
               {/* Architectural CAD Wireframe SVG */}
               <div className="cb-wireframe-box">
                 <svg
                   viewBox="0 0 420 260"
                   role="img"
-                  aria-label="Architectural site and ADU wireframe for Placentia J25-434"
+                  aria-label="Architectural site and ADU findings pin map for Placentia J25-434"
                   className="cb-wireframe-svg"
                 >
                   <rect x="10" y="10" width="400" height="240" rx="6" fill="none" stroke="#c6d9c0" strokeWidth="1.2" />
@@ -404,8 +489,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <img
                 src="./images/adu/adu-interior-cutaway.png"
                 alt="Isometric ADU floor plan cutaway showing plumbing, bath, kitchen, and structural framing"
-                width={280}
-                height={280}
+                width={240}
+                height={240}
                 loading="lazy"
                 decoding="async"
                 className="cb-cutaway-img"
@@ -430,10 +515,21 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 Placentia 2nd-Review Interactive Workspace
               </h2>
               <p className="cb-body-muted">
-                Inspect failing 3&quot; sewer DFU utilization ({readiness.plumbing.totalDfu}/
-                {readiness.plumbing.drainCapacityDfu} DFU), negative drainage slope (
-                {readiness.grading.minStepDownInches}&quot;), and unrated patio soffit, click any
-                cited sheet chip to inspect its markups, or publish to Confluence.
+                {readiness.canResubmit ? (
+                  <>
+                    Verified 4&quot; sewer capacity ({readiness.plumbing.totalDfu}/
+                    {readiness.plumbing.drainCapacityDfu} DFU), positive perimeter drainage fall (+
+                    {readiness.grading.minStepDownInches}&quot;), and 1-hour Type X patio soffit
+                    detail &mdash; ready to inspect sheets or publish to Confluence.
+                  </>
+                ) : (
+                  <>
+                    Inspect failing 3&quot; sewer DFU utilization ({readiness.plumbing.totalDfu}/
+                    {readiness.plumbing.drainCapacityDfu} DFU), negative drainage slope (
+                    {readiness.grading.minStepDownInches}&quot;), and unrated patio soffit, click
+                    any cited sheet chip to inspect its markups, or publish to Confluence.
+                  </>
+                )}
               </p>
               <div className="cb-theatre-actions">
                 <button

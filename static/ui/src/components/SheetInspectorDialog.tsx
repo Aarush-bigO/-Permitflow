@@ -116,7 +116,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
             <svg
               viewBox="0 0 640 210"
               role="img"
-              aria-label={`Architectural plan markup wireframe for Sheet ${sheet.sheetId}`}
+              aria-label={`${sheet.discipline} sheet schematic for Sheet ${sheet.sheetId} (${sheet.title})`}
               className="cb-sheet-svg"
             >
               <rect x="8" y="8" width="624" height="194" rx="6" fill="none" stroke="#c6d9c0" strokeWidth="1.5" />

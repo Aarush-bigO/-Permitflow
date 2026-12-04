@@ -58,6 +58,7 @@ export const App: React.FC = () => {
   );
 
   const [drainSize, setDrainSize] = useState<3 | 4 | 6>(4);
+  const [drainSlope, setDrainSlope] = useState(2.0);
   const [waterMeter, setWaterMeter] = useState<'5/8' | '3/4' | '1' | '1.5'>('3/4');
   const [existingDfu, setExistingDfu] = useState(22);
   const [wcCount, setWcCount] = useState(1);
@@ -72,6 +73,18 @@ export const App: React.FC = () => {
   const lastLocalMutationRef = useRef<number>(0);
   const analysisTimersRef = useRef<number[]>([]);
 
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+
+  const navigateView = (nextView: AppView, keepBanner = false) => {
+    setView(nextView);
+    if (!keepBanner) {
+      setBanner(null);
+    }
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
   const clearAnalysisTimers = () => {
     for (const id of analysisTimersRef.current) {
       window.clearTimeout(id);
@@ -81,19 +94,20 @@ export const App: React.FC = () => {
 
   const syncFormFields = (boot: BootstrapPayload) => {
     setDrainSize(boot.project.plumbing.existingDrainSizeInches);
+    setDrainSlope(round2(boot.project.plumbing.existingDrainSlopePct));
     setWaterMeter(boot.project.plumbing.waterMeterInches);
     setExistingDfu(boot.project.plumbing.existingDfuLoad);
     setWcCount(boot.project.plumbing.aduFixtures.water_closet ?? 1);
-    setFfe(boot.project.grading.finishedFloorElevationFt);
+    setFfe(round2(boot.project.grading.finishedFloorElevationFt));
     const ne = boot.project.grading.corners.find((c) => c.corner === 'NE');
     const nw = boot.project.grading.corners.find((c) => c.corner === 'NW');
     const se = boot.project.grading.corners.find((c) => c.corner === 'SE');
     const sw = boot.project.grading.corners.find((c) => c.corner === 'SW');
-    if (ne) setNeGrade(ne.gradeElevationFt);
-    if (nw) setNwGrade(nw.gradeElevationFt);
-    if (se) setSeGrade(se.gradeElevationFt);
-    if (sw) setSwGrade(sw.gradeElevationFt);
-    setPatioDist(boot.project.fire.projectionDistanceToLineFt);
+    if (ne) setNeGrade(round2(ne.gradeElevationFt));
+    if (nw) setNwGrade(round2(nw.gradeElevationFt));
+    if (se) setSeGrade(round2(se.gradeElevationFt));
+    if (sw) setSwGrade(round2(sw.gradeElevationFt));
+    setPatioDist(round2(boot.project.fire.projectionDistanceToLineFt));
     setSoffit1Hr(boot.project.fire.projectionUnderside1HrRated);
   };
 
@@ -113,7 +127,12 @@ export const App: React.FC = () => {
     const found = data?.project.corrections.find((c) => c.itemNumber === nextItemNumber);
     if (found) {
       setEditSheets(found.affectedSheets.join(','));
-      setEditNotes(found.resolutionNotes);
+      const isVerified = found.status === 'VERIFIED' || found.status === 'CLOSED';
+      setEditNotes(
+        isVerified
+          ? found.resolutionNotes
+          : `Verified ${found.title} on Sheet(s) ${found.affectedSheets.join(', ')} per ${found.citedCodes.join(' / ')}.`,
+      );
     }
   };
 
@@ -165,6 +184,7 @@ export const App: React.FC = () => {
         'seedSampleScenario',
         { mode },
       );
+      setDossierPreview(null);
       setData((prev) => {
         if (!prev) return prev;
         const next = { ...prev, ...res };
@@ -305,6 +325,7 @@ export const App: React.FC = () => {
       const nextPlumbing = {
         ...data.project.plumbing,
         existingDrainSizeInches: drainSize,
+        existingDrainSlopePct: round2(drainSlope),
         waterMeterInches: waterMeter,
         supplyLineInches: `${waterMeter}"`,
         existingDfuLoad: existingDfu,
@@ -314,20 +335,20 @@ export const App: React.FC = () => {
       };
       const nextGrading = {
         ...data.project.grading,
-        finishedFloorElevationFt: ffe,
+        finishedFloorElevationFt: round2(ffe),
         gradingShownOnPlan: true,
         forReferenceOnlyStated: true,
         corners: data.project.grading.corners.map((c) => {
-          if (c.corner === 'NE') return { ...c, gradeElevationFt: neGrade };
-          if (c.corner === 'NW') return { ...c, gradeElevationFt: nwGrade };
-          if (c.corner === 'SE') return { ...c, gradeElevationFt: seGrade };
-          if (c.corner === 'SW') return { ...c, gradeElevationFt: swGrade };
+          if (c.corner === 'NE') return { ...c, gradeElevationFt: round2(neGrade) };
+          if (c.corner === 'NW') return { ...c, gradeElevationFt: round2(nwGrade) };
+          if (c.corner === 'SE') return { ...c, gradeElevationFt: round2(seGrade) };
+          if (c.corner === 'SW') return { ...c, gradeElevationFt: round2(swGrade) };
           return c;
         }),
       };
       const nextFire = {
         ...data.project.fire,
-        projectionDistanceToLineFt: patioDist,
+        projectionDistanceToLineFt: round2(patioDist),
         projectionUnderside1HrRated: soffit1Hr,
         exteriorWall1HrRated: true,
         undersideAssemblySpec: soffit1Hr
@@ -372,7 +393,8 @@ export const App: React.FC = () => {
     }
   };
 
-  const handlePublishDossier = async () => {
+  const handlePublishDossier = async (options?: { silent?: boolean }) => {
+    const silent = options?.silent === true;
     setBusy(true);
     try {
       const res = await callPermitResolver<{
@@ -383,7 +405,14 @@ export const App: React.FC = () => {
         projectId: data?.project.projectId ?? 'placentia-j25-434',
       });
       setDossierPreview(res.dossier);
-      setBanner({ kind: res.published ? 'ok' : 'warn', text: res.note });
+      if (!silent) {
+        const stamp = new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+        setBanner({ kind: res.published ? 'ok' : 'warn', text: `${res.note} [${stamp}]` });
+      }
     } finally {
       setBusy(false);
     }
@@ -402,12 +431,13 @@ export const App: React.FC = () => {
 
   const handleOpenShowcase = async (targetPerspective: PerspectiveMode) => {
     setPerspective(targetPerspective);
-    setView('project');
+    navigateView('project', true);
     setBusy(true);
     try {
+      // Preserve bound Jira issue + spawned sub-tasks when reconciling showcase
       const res = await callPermitResolver<{ project: PermitProject; readiness: ReadinessReport }>(
-        'seedSampleScenario',
-        { mode: 'reconciled' },
+        'applyVerifiedFieldPackage',
+        { projectId: data?.project.projectId ?? 'placentia-j25-434' },
       );
       setData((prev) => {
         if (!prev) return prev;
@@ -433,9 +463,19 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleOpenDossierNav = async () => {
+    if (view === 'project') {
+      navigateView('project');
+      setStage('results');
+      await handlePublishDossier({ silent: true });
+      return;
+    }
+    await handleOpenShowcase(perspective);
+  };
+
   const handleRunLive = async (targetPerspective: PerspectiveMode) => {
     setPerspective(targetPerspective);
-    setView('project');
+    navigateView('project', true);
     await handleSeed('blocked');
     setStage('ready');
   };
@@ -457,6 +497,7 @@ export const App: React.FC = () => {
 
   const handleDownloadBundle = () => {
     if (!dossierPreview) return;
+    const filename = `PermitFlow-${data?.project.permitNumber ?? 'J25-434'}-Resubmittal-Dossier.md`;
     const combined = [
       dossierPreview.responseLetterMd,
       '\n\n---\n\n',
@@ -468,9 +509,10 @@ export const App: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `PermitFlow-${data?.project.permitNumber ?? 'J25-434'}-Resubmittal-Dossier.md`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+    setBanner({ kind: 'ok', text: `Downloaded ${filename} bundle.` });
   };
 
   if (!data) {
@@ -497,7 +539,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="cb-brand-btn"
-            onClick={() => setView('landing')}
+            onClick={() => navigateView('landing')}
           >
             <PermitLogo subtitle="Atlassian Forge" />
           </button>
@@ -506,7 +548,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               className={`cb-nav-item ${view === 'landing' ? 'active' : ''}`}
-              onClick={() => setView('landing')}
+              onClick={() => navigateView('landing')}
             >
               <BookOpen size={15} aria-hidden="true" />
               <span>How It Works</span>
@@ -514,7 +556,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               className={`cb-nav-item ${view === 'workspace' ? 'active' : ''}`}
-              onClick={() => setView('workspace')}
+              onClick={() => navigateView('workspace')}
             >
               <LayoutGrid size={15} aria-hidden="true" />
               <span>Perspectives</span>
@@ -525,7 +567,7 @@ export const App: React.FC = () => {
                 view === 'project' && stage !== 'results' ? 'active' : ''
               }`}
               onClick={() => {
-                setView('project');
+                navigateView('project');
                 if (stage === 'results') setStage('active');
               }}
             >
@@ -537,7 +579,7 @@ export const App: React.FC = () => {
               className={`cb-nav-item ${
                 view === 'project' && stage === 'results' ? 'active' : ''
               }`}
-              onClick={() => handleOpenShowcase(perspective)}
+              onClick={handleOpenDossierNav}
             >
               <Eye size={15} aria-hidden="true" />
               <span>Response Dossier</span>
@@ -555,7 +597,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               className="cb-btn cb-btn-primary cb-btn-sm"
-              onClick={() => setView('workspace')}
+              onClick={() => navigateView('workspace')}
             >
               Try Demo
             </button>
@@ -585,7 +627,7 @@ export const App: React.FC = () => {
         {view === 'landing' && (
           <LandingView
             data={data}
-            onEnterWorkspace={() => setView('workspace')}
+            onEnterWorkspace={() => navigateView('workspace')}
             onRunLiveDemo={() => handleRunLive('contractor')}
             onOpenShowcaseResults={() => handleOpenShowcase('contractor')}
           />
@@ -598,7 +640,7 @@ export const App: React.FC = () => {
             onShowcase={handleOpenShowcase}
             onRunLive={handleRunLive}
             onOpenProjectDirect={() => {
-              setView('project');
+              navigateView('project');
               setStage('active');
             }}
           />
@@ -619,6 +661,7 @@ export const App: React.FC = () => {
             editSheets={editSheets}
             editNotes={editNotes}
             drainSize={drainSize}
+            drainSlope={drainSlope}
             waterMeter={waterMeter}
             existingDfu={existingDfu}
             wcCount={wcCount}
@@ -630,14 +673,18 @@ export const App: React.FC = () => {
             patioDist={patioDist}
             soffit1Hr={soffit1Hr}
             phaseIndex={phaseIndex}
-            onBackToWorkspace={() => setView('workspace')}
-            onSetStage={(nextStage) => setStage(nextStage)}
+            onBackToWorkspace={() => navigateView('workspace')}
+            onSetStage={(nextStage) => {
+              setBanner(null);
+              setStage(nextStage);
+            }}
             onSetSubTab={setSubTab}
             onSetDossierTab={setDossierTab}
             onSelectEditItem={handleSelectEditItem}
             onChangeEditSheets={setEditSheets}
             onChangeEditNotes={setEditNotes}
             onChangeDrainSize={setDrainSize}
+            onChangeDrainSlope={setDrainSlope}
             onChangeWaterMeter={setWaterMeter}
             onChangeExistingDfu={setExistingDfu}
             onChangeWcCount={setWcCount}
@@ -657,7 +704,7 @@ export const App: React.FC = () => {
             onSaveCorrection={handleSaveCorrection}
             onSaveCalculators={handleSaveCalculators}
             onTamperDrill={handleTamperDrill}
-            onPublishDossier={handlePublishDossier}
+            onPublishDossier={() => void handlePublishDossier()}
             onDownloadBundle={handleDownloadBundle}
           />
         )}

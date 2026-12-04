@@ -138,7 +138,7 @@ export function createPlacentiaProject(
       affectedSheets: ['A1', 'A1.1'],
       citedCodes: ['CRC R401.3'],
       resolutionNotes: isReconciled
-        ? 'FFE=103.10\'; corners NE=102.85\', NW=102.60\', SE=102.50\' (hardscape 6%), SW=102.30\' draining SW toward alley swale.'
+        ? 'FFE=103.10\'; corners NE=102.60\', NW=102.60\', SE=102.50\' (hardscape 6%), SW=102.30\' draining SW toward alley swale.'
         : 'Awaiting corner spot elevations and FFE to verify >=2% hardscape / >=5% landscape fall.',
       verifiedBy: isReconciled ? 'Cameron (GC)' : undefined,
       verifiedAt: isReconciled ? now : undefined,

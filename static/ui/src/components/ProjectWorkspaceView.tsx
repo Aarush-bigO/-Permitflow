@@ -59,6 +59,7 @@ interface ProjectWorkspaceViewProps {
   editSheets: string;
   editNotes: string;
   drainSize: 3 | 4 | 6;
+  drainSlope: number;
   waterMeter: '5/8' | '3/4' | '1' | '1.5';
   existingDfu: number;
   wcCount: number;
@@ -78,6 +79,7 @@ interface ProjectWorkspaceViewProps {
   onChangeEditSheets: (val: string) => void;
   onChangeEditNotes: (val: string) => void;
   onChangeDrainSize: (val: 3 | 4 | 6) => void;
+  onChangeDrainSlope: (val: number) => void;
   onChangeWaterMeter: (val: '5/8' | '3/4' | '1' | '1.5') => void;
   onChangeExistingDfu: (val: number) => void;
   onChangeWcCount: (val: number) => void;
@@ -116,6 +118,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   editSheets,
   editNotes,
   drainSize,
+  drainSlope,
   waterMeter,
   existingDfu,
   wcCount,
@@ -134,6 +137,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   onChangeEditSheets,
   onChangeEditNotes,
   onChangeDrainSize,
+  onChangeDrainSlope,
   onChangeWaterMeter,
   onChangeExistingDfu,
   onChangeWcCount,
@@ -160,8 +164,9 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   const { project, readiness } = data;
   const appUuid = data.appId?.split('/').pop() ?? 'local-preview';
   const phases = perspective === 'city' ? CITY_PHASES : CONTRACTOR_PHASES;
-  const [showDetailedWorkspace, setShowDetailedWorkspace] = useState(false);
   const [inspectedSheetId, setInspectedSheetId] = useState<string | null>(null);
+  const selectedCorrection = project.corrections.find((c) => c.itemNumber === editItemNumber);
+  const failingPlumbingFindings = readiness.plumbing.findings.filter((f) => f.severity === 'BLOCKER');
 
   const inspectedSheet: SheetEntry | null = inspectedSheetId
     ? project.sheets.find((s) => s.sheetId === inspectedSheetId) ?? null
@@ -246,7 +251,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <button
                   type="button"
                   className="cb-sheet-chip cb-ml-auto"
-                  onClick={() => setInspectedSheetId('A1')}
+                  onClick={() => setInspectedSheetId('CS')}
                 >
                   Inspect CS &rarr; T-3
                 </button>
@@ -363,7 +368,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   }
 
   // ── Stage 3: Editorial Resubmittal Package Celebration ──
-  if (stage === 'results' && !showDetailedWorkspace) {
+  if (stage === 'results') {
     return (
       <div className="cb-results-wrap animate-fade-up">
         <button type="button" className="cb-back-link" onClick={onBackToWorkspace}>
@@ -381,9 +386,11 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             className="cb-accent-miniature"
           />
           <h1 className="heading-display">
-            {perspective === 'city'
-              ? 'Plan check review complete'
-              : 'Your response package is ready'}
+            {!readiness.canResubmit
+              ? `Draft response package (${readiness.blockerCount} blockers remaining)`
+              : perspective === 'city'
+                ? 'Plan check review complete'
+                : 'Your response package is ready'}
           </h1>
         </div>
 
@@ -513,10 +520,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               <button
                 type="button"
                 className="cb-btn cb-btn-outline cb-w-full"
-                onClick={() => {
-                  setShowDetailedWorkspace(true);
-                  onSetStage('active');
-                }}
+                onClick={() => onSetStage('active')}
               >
                 <Wrench size={14} aria-hidden="true" />
                 Open Jira &amp; Engineering Desk
@@ -550,7 +554,6 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             className="cb-btn cb-btn-outline cb-btn-lg"
             disabled={busy}
             onClick={() => {
-              setShowDetailedWorkspace(false);
               onSeed('blocked');
               onSetStage('ready');
             }}
@@ -596,7 +599,9 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           >
             Apply Verified Field Package
           </button>
-          {!data.issueKey && (
+          {data.issueKey ? (
+            <span className="cb-badge cb-badge-moss">Linked: {data.issueKey}</span>
+          ) : (
             <button
               type="button"
               className="cb-btn cb-btn-sm cb-btn-outline"
@@ -758,7 +763,9 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
 
           <article className="cb-card">
             <h2 className="heading-card">
-              Contractor Verification &amp; Security Guards
+              {perspective === 'city'
+                ? 'Plan-Checker Verification & Security Guards'
+                : 'Contractor Verification & Security Guards'}
             </h2>
             <p className="cb-meta-sub cb-mb-3">
               Answer item clarifications with manifest-valid sheet citations, pick field presets
@@ -816,16 +823,23 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   onSelectEditItem('11');
                   onChangeEditSheets('A1,A1.1');
                   onChangeEditNotes(
-                    'FF=103.10\'; corners NE=102.85\', NW=102.60\', SE=102.50\', SW=102.30\'; slopes >=5% landscape / >=2% concrete draining SW to alley.',
+                    'FF=103.10\'; corners NE=102.60\', NW=102.60\', SE=102.50\', SW=102.30\'; slopes >=5% landscape / >=2% concrete draining SW to alley.',
                   );
                 }}
               >
                 Preset Item #11: Pad Grades &amp; Slopes
               </button>
             </div>
+            {selectedCorrection && (
+              <p className="cb-meta-sub cb-mt-2">
+                <strong>Municipal Notice:</strong> {selectedCorrection.originalWording}
+              </p>
+            )}
             <div className="cb-field cb-mt-2">
               <label htmlFor="edit-resolution-notes" className="cb-label">
-                Contractor / Engineer Resolution Notes
+                {perspective === 'city'
+                  ? 'Plan-Checker / Reviewer Determination Notes'
+                  : 'Contractor / Engineer Resolution Notes'}
               </label>
               <textarea
                 id="edit-resolution-notes"
@@ -870,7 +884,6 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 type="button"
                 className="cb-btn cb-btn-outline cb-ml-auto"
                 onClick={() => {
-                  setShowDetailedWorkspace(false);
                   onPublishDossier();
                   onSetStage('results');
                 }}
@@ -990,12 +1003,29 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 </select>
               </div>
               <div className="cb-field">
+                <label htmlFor="calc-drain-slope" className="cb-label">
+                  Sewer Lateral Slope (CPC &sect;718.1)
+                </label>
+                <select
+                  id="calc-drain-slope"
+                  className="cb-input"
+                  value={drainSlope}
+                  onChange={(e) => onChangeDrainSlope(Number(e.target.value))}
+                >
+                  <option value={1.5}>1.5% (Under 2.0% min)</option>
+                  <option value={2.0}>2.0% (1/4 in/ft min)</option>
+                  <option value={2.5}>2.5% (Above min)</option>
+                </select>
+              </div>
+              <div className="cb-field">
                 <label htmlFor="calc-existing-dfu" className="cb-label">
                   Existing House DFU
                 </label>
                 <input
                   id="calc-existing-dfu"
                   type="number"
+                  min={0}
+                  max={500}
                   className="cb-input"
                   value={existingDfu}
                   onChange={(e) => onChangeExistingDfu(Number(e.target.value))}
@@ -1008,6 +1038,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <input
                   id="calc-wc-count"
                   type="number"
+                  min={0}
+                  max={20}
                   className="cb-input"
                   value={wcCount}
                   onChange={(e) => onChangeWcCount(Number(e.target.value))}
@@ -1018,9 +1050,22 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               <strong>Result:</strong> {readiness.plumbing.totalDfu} /{' '}
               {readiness.plumbing.drainCapacityDfu} DFU ({readiness.plumbing.utilizationPct}%) &mdash;{' '}
               <span className={readiness.plumbing.passed ? 'cb-text-moss' : 'cb-text-coral'}>
-                {readiness.plumbing.passed ? 'PASS' : 'OVER CAPACITY / DEFECT'}
+                {readiness.plumbing.passed
+                  ? 'PASS'
+                  : readiness.plumbing.totalDfu > readiness.plumbing.drainCapacityDfu
+                    ? 'OVER CAPACITY'
+                    : 'CODE DEFECT (SEE FINDINGS)'}
               </span>
             </div>
+            {failingPlumbingFindings.length > 0 && (
+              <ul className="cb-plain-list cb-mt-2">
+                {failingPlumbingFindings.map((f) => (
+                  <li key={f.code} className="cb-text-coral">
+                    [{f.citation}] {f.message}
+                  </li>
+                ))}
+              </ul>
+            )}
           </article>
 
           <article className="cb-card">
@@ -1028,11 +1073,13 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             <div className="cb-form-grid">
               <div className="cb-field">
                 <label htmlFor="calc-ffe" className="cb-label">
-                  Finished Floor (FFE ft)
+                  Finished Floor (FFE ft, target 103.1)
                 </label>
                 <input
                   id="calc-ffe"
                   type="number"
+                  min={90}
+                  max={120}
                   step="0.05"
                   className="cb-input"
                   value={ffe}
@@ -1046,6 +1093,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <input
                   id="calc-ne"
                   type="number"
+                  min={90}
+                  max={120}
                   step="0.05"
                   className="cb-input"
                   value={neGrade}
@@ -1059,6 +1108,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <input
                   id="calc-nw"
                   type="number"
+                  min={90}
+                  max={120}
                   step="0.05"
                   className="cb-input"
                   value={nwGrade}
@@ -1072,6 +1123,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <input
                   id="calc-se"
                   type="number"
+                  min={90}
+                  max={120}
                   step="0.05"
                   className="cb-input"
                   value={seGrade}
@@ -1085,6 +1138,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <input
                   id="calc-sw"
                   type="number"
+                  min={90}
+                  max={120}
                   step="0.05"
                   className="cb-input"
                   value={swGrade}
@@ -1098,6 +1153,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <input
                   id="calc-patio"
                   type="number"
+                  min={0}
+                  max={25}
                   step="0.1"
                   className="cb-input"
                   value={patioDist}

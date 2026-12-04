@@ -50,7 +50,7 @@ export const PLACENTIA_SHEET_ANNOTATIONS: Record<string, SheetActionAnnotation[]
       area: 'Right half — ADU perimeter grading & drainage arrows',
       action: 'Show finished floor & 4-corner pad elevations with CRC R401.3 slope percentages',
       specification:
-        'FFE=103.10\'; corners NE=102.85\', NW=102.60\', SE=102.50\', SW=102.30\'; drainage arrows >=5% landscape / >=2% concrete patio sloping SW toward alley.',
+        'FFE=103.10\'; corners NE=102.60\', NW=102.60\', SE=102.50\', SW=102.30\'; drainage arrows >=5% landscape / >=2% concrete patio sloping SW toward alley.',
       professional: 'Designer + Contractor',
       revisionNote: 'REV 1: Added spot elevations & directional slope arrows per Item #11',
     },

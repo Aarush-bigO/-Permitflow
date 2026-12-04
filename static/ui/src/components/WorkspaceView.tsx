@@ -29,9 +29,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   return (
     <div className="cb-workspace-wrap animate-fade-up">
       <div className="cb-center-head">
-        <h1 className="heading-display">Choose your perspective</h1>
+        <h1 className="heading-display">Who are you testing as?</h1>
         <p className="cb-section-lead">
-          Select a demo scenario to run PermitFlow live on{' '}
+          Pick a view to try PermitFlow on{' '}
           <strong>{project.permitNumber}</strong> ({project.address}, {project.city})
         </p>
       </div>
@@ -53,12 +53,12 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <Building2 size={18} className="cb-text-moss" aria-hidden="true" />
             <h2 className="heading-card">City Reviewer</h2>
           </div>
-        <p className="cb-body-muted">
-            Verify calculations, lock Jira transitions, and enforce CA preemption rules.
+          <p className="cb-body-muted">
+            Check building math, review state ADU rules, and hold final approval until fixes pass.
           </p>
           <div className="cb-persona-meta">
             <p className="cb-meta-strong">1232 N Jefferson ADU &middot; {project.permitNumber}</p>
-            <p className="cb-meta-sub">{project.city}, CA &middot; {project.jurisdictionCode}</p>
+            <p className="cb-meta-sub">{project.city}, CA &middot; City Building Dept</p>
           </div>
           <div className="cb-dual-cta">
             <button
@@ -68,7 +68,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               onClick={() => onShowcase('city')}
             >
               <Eye size={15} aria-hidden="true" />
-              Showcase
+              See Finished Demo
             </button>
             <button
               type="button"
@@ -77,7 +77,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               onClick={() => onRunLive('city')}
             >
               <Play size={15} aria-hidden="true" />
-              Run Live
+              Try Live Check
             </button>
           </div>
         </article>
@@ -98,7 +98,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <h2 className="heading-card">Contractor</h2>
           </div>
           <p className="cb-body-muted">
-            Confirm field measurements, verify slopes &amp; lateral sizing, and publish to Confluence.
+            Confirm yard slopes &amp; pipe sizes, fix city notes, and download your ready reply packet.
           </p>
           <div className="cb-persona-meta">
             <p className="cb-meta-strong">1232 N Jefferson ADU &middot; {project.permitNumber}</p>
@@ -112,7 +112,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               onClick={() => onShowcase('contractor')}
             >
               <Eye size={15} aria-hidden="true" />
-              Showcase
+              See Finished Demo
             </button>
             <button
               type="button"
@@ -121,7 +121,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
               onClick={() => onRunLive('contractor')}
             >
               <Play size={15} aria-hidden="true" />
-              Run Live
+              Try Live Check
             </button>
           </div>
         </article>
@@ -135,12 +135,12 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           </div>
           <div>
             <h2 id="active-projects-heading" className="heading-card">
-              Active Permit in Forge SQL
+              Open Permit File
             </h2>
             <p className="cb-meta-sub">
-              {project.sheets.length} sheets indexed &middot; {project.corrections.length}{' '}
-              correction items &middot;{' '}
-              {data.issueKey ? `Bound Jira: ${data.issueKey}` : 'Global Desk Mode'}
+              {project.sheets.length} plan sheets &middot; {project.corrections.length}{' '}
+              city items &middot;{' '}
+              {data.issueKey ? `Jira: ${data.issueKey}` : 'Ready to link Jira'}
             </p>
           </div>
         </div>

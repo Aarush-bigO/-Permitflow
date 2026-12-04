@@ -174,10 +174,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
 
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const subTabs: Array<{ key: ProjectSubTab; label: string }> = [
-    { key: 'gate', label: `Corrections & Gate (${project.corrections.length})` },
-    { key: 'calculators', label: 'Engineering Calculators' },
-    { key: 'security', label: '15-Sheet Manifest & SHA-256' },
-    { key: 'dossier', label: 'Confluence Dossier & MCP' },
+    { key: 'gate', label: `City Checklist (${project.corrections.length})` },
+    { key: 'calculators', label: 'Site & Pipe Calculators' },
+    { key: 'security', label: '15 Plan Sheets & History' },
+    { key: 'dossier', label: 'Final Packet & AI Tools' },
   ];
 
   const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
@@ -206,7 +206,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
       <div className="cb-detail-wrap animate-fade-up">
         <button type="button" className="cb-back-link" onClick={onBackToWorkspace}>
           <ArrowLeft size={15} aria-hidden="true" />
-          Back to perspectives
+          Back to roles
         </button>
 
         <div className="cb-detail-center">
@@ -238,7 +238,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </div>
 
           <article className="cb-card cb-files-card">
-            <h2 className="heading-card">Submittal Package &amp; Artifacts</h2>
+            <h2 className="heading-card">Permit Files &amp; Drawings</h2>
             <div className="cb-file-list">
               <div className="cb-file-row">
                 <FileText size={16} className="cb-text-moss" aria-hidden="true" />
@@ -247,19 +247,19 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-file-row">
                 <FileText size={16} className="cb-text-moss" aria-hidden="true" />
-                <span>Binder-1232-N-Jefferson.pdf ({project.sheets.length} indexed sheets)</span>
+                <span>Binder-1232-N-Jefferson.pdf ({project.sheets.length} sheets)</span>
                 <button
                   type="button"
                   className="cb-sheet-chip cb-ml-auto"
                   onClick={() => setInspectedSheetId('CS')}
                 >
-                  Inspect CS &rarr; T-3
+                  Inspect Plan Sheets
                 </button>
               </div>
               <div className="cb-file-row">
                 <ShieldCheck size={16} className="cb-text-moss" aria-hidden="true" />
-                <span>HCD ADU Handbook &amp; {project.jurisdictionCode}</span>
-                <span className="cb-meta-sub cb-ml-auto">41 files</span>
+                <span>California ADU &amp; City of Placentia Rulebook</span>
+                <span className="cb-meta-sub cb-ml-auto">41 guides</span>
               </div>
             </div>
           </article>
@@ -272,7 +272,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               onClick={onStartAnimatedAnalysis}
             >
               <Play size={16} aria-hidden="true" />
-              {perspective === 'city' ? 'Run AI Plan Review' : 'Analyze Corrections'}
+              {perspective === 'city' ? 'Start Plan Review' : 'Check City Fixes'}
             </button>
             <button
               type="button"
@@ -280,7 +280,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               disabled={busy}
               onClick={() => onSetStage('active')}
             >
-              Inspect Live Calculators &amp; Jira Gate
+              Open Checklist &amp; Calculators
             </button>
           </div>
         </div>
@@ -302,10 +302,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
       realtimeEvents.length > 0
         ? realtimeEvents
         : [
-            'Indexed 15 drawing sheets (CS, AIA.1, AIA.2, A1..A3, SN1..S3, T-1..T-3) into @forge/sql',
-            'Parsed 10 City of Placentia 2nd-Review corrections with Gov. Code §§ 66310–66342',
-            'Evaluated CPC Table 702.1 DFU load (34 vs 42 DFU on 3" line) & CRC R401.3 pad drainage',
-            'Synchronized Jira workflow validator & realtime channel status',
+            'Loaded all 15 architectural, structural, and energy plan sheets',
+            'Checked 10 City of Placentia notes against California ADU rules',
+            'Calculated drain pipe capacity (34 of 42 units) & yard corner slopes',
+            'Synced Jira task readiness & approval lock status',
           ];
 
     return (
@@ -320,10 +320,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             className="cb-card-miniature"
           />
           <h1 className="heading-section">
-            {perspective === 'city' ? 'Reviewing plans...' : 'Analyzing corrections...'}
+            {perspective === 'city' ? 'Reviewing plans...' : 'Checking your fixes...'}
           </h1>
           <p className="cb-body-muted">
-            Deterministic CPC/CRC engine &amp; Rovo code-auditor skill running in Forge
+            Running building code math and verifying every plan sheet
           </p>
 
           <ol className="cb-phase-bar" aria-label="Analysis progress">
@@ -373,7 +373,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
       <div className="cb-results-wrap animate-fade-up">
         <button type="button" className="cb-back-link" onClick={onBackToWorkspace}>
           <ArrowLeft size={15} aria-hidden="true" />
-          Back to perspectives
+          Back to roles
         </button>
 
         <div className="cb-results-hero">
@@ -523,7 +523,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 onClick={() => onSetStage('active')}
               >
                 <Wrench size={14} aria-hidden="true" />
-                Open Jira &amp; Engineering Desk
+                Back to Checklist &amp; Calculators
               </button>
             </div>
           </aside>
@@ -580,7 +580,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
       <div className="cb-desk-topbar">
         <button type="button" className="cb-back-link" onClick={onBackToWorkspace}>
           <ArrowLeft size={15} aria-hidden="true" />
-          Back to perspectives
+          Back to roles
         </button>
         <div className="cb-jira-toolbar">
           <button
@@ -589,7 +589,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={() => onSeed('blocked')}
           >
-            Load Blocked 2nd-Review
+            Reset to Blocked State
           </button>
           <button
             type="button"
@@ -597,7 +597,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={onApplyFieldPackage}
           >
-            Apply Verified Field Package
+            Apply Verified Fixes (100/100)
           </button>
           {data.issueKey ? (
             <span className="cb-badge cb-badge-moss">Linked: {data.issueKey}</span>
@@ -608,7 +608,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               disabled={busy}
               onClick={onBindPermitIssue}
             >
-              Create &amp; Bind Jira Issue
+              Link Jira Issue
             </button>
           )}
           <button
@@ -617,7 +617,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={onSpawnSubtasks}
           >
-            Spawn Jira Tasks
+            Create Jira Tasks
           </button>
           <button
             type="button"
@@ -625,7 +625,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={onAskRovo}
           >
-            Ask Rovo Co-Pilot
+            Ask AI Co-Pilot
           </button>
         </div>
       </div>
@@ -667,13 +667,13 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             <strong>{readiness.readinessScore} / 100</strong>
           </div>
           <div className="cb-mini-kpi">
-            <span className="cb-meta-sub">DFU (CPC 702.1)</span>
+            <span className="cb-meta-sub">Drain Load (DFU)</span>
             <strong>
               {readiness.plumbing.totalDfu} / {readiness.plumbing.drainCapacityDfu}
             </strong>
           </div>
           <div className="cb-mini-kpi">
-            <span className="cb-meta-sub">Min Grading Step</span>
+            <span className="cb-meta-sub">Min Slope Drop</span>
             <strong>{readiness.grading.minStepDownInches}&quot;</strong>
           </div>
           <div className="cb-mini-kpi">
@@ -721,8 +721,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <div className="cb-status-chip cb-chip-moss">
                   <CheckCircle2 size={16} aria-hidden="true" />
                   <span>
-                    Zero blockers &mdash; <code>jira:workflowValidator</code> permits Ready for
-                    Resubmittal.
+                    All checks cleared &mdash; Jira workflow is unlocked for city resubmittal.
                   </span>
                 </div>
               ) : (
@@ -856,7 +855,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 onClick={() => onSaveCorrection()}
               >
                 <ShieldCheck size={14} aria-hidden="true" />
-                Verify Item Against Manifest
+                Save &amp; Verify Fix
               </button>
               <button
                 type="button"
@@ -869,7 +868,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 }
               >
                 <ShieldAlert size={14} aria-hidden="true" />
-                Test Prompt-Injection Attack
+                Test AI Security Shield
               </button>
               <button
                 type="button"
@@ -877,7 +876,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 disabled={busy}
                 onClick={() => onSaveCorrection(editNotes, ['Z99'])}
               >
-                Test Hallucinated Sheet Guard (Z99)
+                Test Fake Sheet Blocker (Z99)
               </button>
               <button
                 type="button"
@@ -887,7 +886,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   onSetStage('results');
                 }}
               >
-                View Editorial Results Package
+                View Final Reply Packet
               </button>
             </div>
           </article>
@@ -1181,19 +1180,19 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               disabled={busy}
               onClick={onSaveCalculators}
             >
-              Recompute &amp; Persist to Forge SQL + Broadcast Realtime
+              Recalculate &amp; Save Check
             </button>
           </article>
         </div>
       )}
 
-      {/* Tab 3: 15-Sheet Manifest, TWG & SHA-256 Chain */}
+      {/* Tab 3: 15 Plan Sheets & Audit History */}
       {subTab === 'security' && (
         <div role="tabpanel" aria-labelledby="ws-tab-security" className="cb-tab-stack">
           <div className="cb-grid-2">
             <article className="cb-card">
               <h2 className="heading-card">
-                15-Sheet Plan Set Manifest ({project.sheets.length} &middot; click to inspect)
+                All {project.sheets.length} Plan Sheets (click any sheet to inspect)
               </h2>
               <div className="cb-sheet-pills">
                 {project.sheets.map((s) => (
@@ -1210,11 +1209,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             </article>
 
             <article className="cb-card">
-              <h2 className="heading-card">Teamwork Graph &amp; Realtime Channel</h2>
+              <h2 className="heading-card">Live Jira Sync &amp; Team Feed</h2>
               <p className="cb-body-muted">{data.teamworkGraph.note}</p>
               <p className="cb-meta-sub cb-mt-1">
-                Source: <code>{data.teamworkGraph.source}</code> &middot; Channel:{' '}
-                <code>{data.realtime.channel}</code>
+                Live channel active &middot; Auto-updates across connected Jira panels
               </p>
               {realtimeEvents.length > 0 && (
                 <ul className="cb-plain-list cb-mt-2">
@@ -1231,8 +1229,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           <article className="cb-card">
             <div className="cb-stream-head cb-no-border">
               <h2 className="heading-card">
-                Tamper-Evident SHA-256 Audit Chain ({project.auditChain.length} Events &middot;{' '}
-                {readiness.auditChainValid ? 'INTACT' : 'BROKEN'})
+                Tamper-Proof Change History ({project.auditChain.length} Entries &middot;{' '}
+                {readiness.auditChainValid ? 'VERIFIED' : 'TAMPERED'})
               </h2>
               <button
                 type="button"
@@ -1240,7 +1238,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 disabled={busy}
                 onClick={onTamperDrill}
               >
-                Run SHA-256 Tamper Detection Drill
+                Test Tamper Detection
               </button>
             </div>
             <div className="cb-table-wrap">
@@ -1279,18 +1277,18 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         <div role="tabpanel" aria-labelledby="ws-tab-dossier" className="cb-tab-stack">
           <article className="cb-card">
             <div className="cb-stream-head cb-no-border">
-              <h2 className="heading-card">Confluence Resubmittal Dossier &amp; External Rovo MCP</h2>
+              <h2 className="heading-card">Ready City Packet &amp; AI Assistant</h2>
               <button
                 type="button"
                 className="cb-btn cb-btn-primary cb-btn-ledge cb-ml-auto"
                 disabled={busy}
                 onClick={onPublishDossier}
               >
-                Generate &amp; Publish Draft to Confluence
+                Build &amp; Share to Confluence
               </button>
             </div>
             <div className="cb-mcp-box">
-              <h3 className="heading-card">Connect Any External MCP Agent (rovo:mcp)</h3>
+              <h3 className="heading-card">Connect AI Assistants in Atlassian Cloud</h3>
               <ol className="cb-plain-list">
                 <li>
                   Open <strong>Atlassian Administration &rarr; Apps &rarr; Sites &rarr; your-site &rarr; Connected apps</strong>.

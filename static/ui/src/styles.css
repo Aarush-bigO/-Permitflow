@@ -38,6 +38,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-top: 80px;
+}
+
 html,
 body {
   margin: 0;

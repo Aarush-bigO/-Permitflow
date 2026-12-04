@@ -551,7 +551,7 @@ export const App: React.FC = () => {
               onClick={() => navigateView('landing')}
             >
               <BookOpen size={15} aria-hidden="true" />
-              <span>How It Works</span>
+              <span>Home</span>
             </button>
             <button
               type="button"
@@ -559,7 +559,7 @@ export const App: React.FC = () => {
               onClick={() => navigateView('workspace')}
             >
               <LayoutGrid size={15} aria-hidden="true" />
-              <span>Perspectives</span>
+              <span>Choose Role</span>
             </button>
             <button
               type="button"
@@ -572,7 +572,7 @@ export const App: React.FC = () => {
               }}
             >
               <Wrench size={15} aria-hidden="true" />
-              <span>Jira Gate ({data.readiness.readinessScore}/100)</span>
+              <span>Permit Check ({data.readiness.readinessScore}/100)</span>
             </button>
             <button
               type="button"
@@ -582,7 +582,7 @@ export const App: React.FC = () => {
               onClick={handleOpenDossierNav}
             >
               <Eye size={15} aria-hidden="true" />
-              <span>Response Dossier</span>
+              <span>Final Packet</span>
             </button>
           </nav>
 
@@ -713,9 +713,7 @@ export const App: React.FC = () => {
       <footer className="cb-footer">
         <p>
           <strong>PermitFlow</strong> &middot; Built by <strong>Aarush Bharti</strong> for
-          Atlassian Codegeist 2026 &middot; Runs 100% on Atlassian Forge (<code>@forge/sql</code>,{' '}
-          <code>@forge/realtime</code>, <code>rovo:mcp</code>,{' '}
-          <code>jira:workflowValidator</code>)
+          Atlassian Codegeist 2026 &middot; Powered by Jira, Confluence &amp; Rovo
         </p>
         <p className="cb-meta-sub">
           Source:{' '}

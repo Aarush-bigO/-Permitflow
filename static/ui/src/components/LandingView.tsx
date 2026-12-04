@@ -88,31 +88,31 @@ export const LandingView: React.FC<LandingViewProps> = ({
     <div className="cb-landing">
       {/* Hero */}
       <section className="cb-hero animate-fade-up">
-        <p className="cb-eyebrow">ADU Plan Review &amp; Jira Gate</p>
+        <p className="cb-eyebrow">Home &amp; ADU Permit Review</p>
         <h1 className="heading-display cb-hero-title">
-          Instant Pre-Check for{' '}
-          <span className="cb-text-moss">ADU Permits</span>
+          Get ADU Permits{' '}
+          <span className="cb-text-moss">Approved Faster</span>
         </h1>
         <p className="cb-hero-lead">
-          Verify plumbing DFU, grading slopes, and fire setbacks before submittal &mdash; and gate
-          Jira transitions automatically.
+          Check plumbing, yard slopes, and fire safety rules before you submit &mdash; so city
+          permit checks pass cleanly inside Jira.
         </p>
 
         <div className="cb-hero-metrics">
           <span>
-            <strong>41</strong> code guides
+            <strong>41</strong> local rule guides
           </span>
           <span className="cb-sep" aria-hidden="true">
             |
           </span>
           <span>
-            <strong>3</strong> physics engines
+            <strong>3</strong> automatic math checks
           </span>
           <span className="cb-sep" aria-hidden="true">
             |
           </span>
           <span>
-            <strong>15</strong> plan sheets
+            <strong>15</strong> plan sheets verified
           </span>
         </div>
 
@@ -137,11 +137,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <button
             type="button"
             className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg"
-            aria-label="Open PermitFlow system guide and architecture info"
+            aria-label="Learn how PermitFlow works in plain English"
             onClick={() => setInfoOpen(true)}
           >
             <Info size={16} aria-hidden="true" />
-            Platform Info
+            How It Works
           </button>
           <a
             href="https://github.com/Aarush-bigO/-Permitflow"
@@ -440,33 +440,32 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   <span className="cb-badge cb-badge-moss">Round 2</span>
                 </div>
                 <p className="cb-body-muted">
-                  Resubmittal dossier verified with <code>100/100</code> readiness and zero open
-                  blockers. Jira workflow validator transitions issue to{' '}
-                  <strong>Ready for Resubmittal</strong>.
+                  All checks pass with <code>100/100</code> readiness and zero remaining issues. Jira
+                  automatically unlocks <strong>Ready to Resubmit</strong>.
                 </p>
                 <div className="cb-status-chip cb-chip-moss cb-mt-2">
                   <CheckCircle2 size={15} aria-hidden="true" />
-                  <span>Approved to Export on Confluence &middot; SHA-256 Chain Intact</span>
+                  <span>Ready to Share on Confluence &middot; Verified History</span>
                 </div>
               </div>
 
               <div className="cb-round-card">
                 <div className="cb-step-head cb-mb-3">
-                  <strong className="cb-meta-strong">PermitFlow Corrections Analysis</strong>
-                  <span className="cb-badge cb-badge-outline">Between rounds</span>
+                  <strong className="cb-meta-strong">What PermitFlow Verified</strong>
+                  <span className="cb-badge cb-badge-outline">Ready for Round 2</span>
                 </div>
                 <ul className="cb-plain-list">
                   <li>
-                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> 4&quot; ABS
-                    lateral &amp; 3/4&quot; Cu POC justified on <strong>Sheet A1</strong>
+                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> 4&quot;
+                    drain &amp; water line sizing confirmed on <strong>Sheet A1</strong>
                   </li>
                   <li>
-                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> 5/8&quot;
-                    Type X soffit detail scheduled on <strong>Sheet A3</strong>
+                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> 1-hour
+                    fire-safe patio ceiling detail added on <strong>Sheet A3</strong>
                   </li>
                   <li>
-                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> 6&apos;x4&apos;
-                    patio framing &amp; C&amp;C wind calcs on <strong>Sheets S1 / S3</strong>
+                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> Patio
+                    posts &amp; wind safety calcs signed on <strong>Sheets S1 / S3</strong>
                   </li>
                 </ul>
               </div>
@@ -475,8 +474,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
           <div className="cb-loop-footer">
             <span>
-              15 sheets indexed &middot; 10 items tracked &middot; Zero-hallucination sheet gate
-              enforced
+              15 plan sheets &middot; 10 city items checked &middot; Every fix verified against real
+              drawings
             </span>
           </div>
         </article>
@@ -513,20 +512,20 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </span>
               </div>
               <h2 className="heading-card">
-                Placentia 2nd-Review Interactive Workspace
+                Placentia ADU Plan Check Example
               </h2>
               <p className="cb-body-muted">
                 {readiness.canResubmit ? (
                   <>
-                    Verified {readiness.plumbing.totalDfu}/{readiness.plumbing.drainCapacityDfu} DFU,{' '}
-                    +{readiness.grading.minStepDownInches}&quot; grade step, and 1-hr soffit &mdash;
-                    ready for Confluence export.
+                    Pipe sizes ({readiness.plumbing.totalDfu}/{readiness.plumbing.drainCapacityDfu}{' '}
+                    units), yard slope (+{readiness.grading.minStepDownInches}&quot; drop), and
+                    patio fire protection all pass &mdash; ready to export.
                   </>
                 ) : (
                   <>
-                    Inspect failing 3&quot; sewer ({readiness.plumbing.totalDfu}/
-                    {readiness.plumbing.drainCapacityDfu} DFU), negative slope (
-                    {readiness.grading.minStepDownInches}&quot;), and unrated soffit.
+                    Inspect undersized 3&quot; sewer line ({readiness.plumbing.totalDfu}/
+                    {readiness.plumbing.drainCapacityDfu} units), backward slope (
+                    {readiness.grading.minStepDownInches}&quot;), and unrated patio ceiling.
                   </>
                 )}
               </p>
@@ -537,7 +536,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   onClick={onRunLiveDemo}
                 >
                   <Play size={14} aria-hidden="true" />
-                  Launch Live Workspace
+                  Try Live Workspace
                 </button>
                 <button
                   type="button"
@@ -545,7 +544,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   onClick={onOpenShowcaseResults}
                 >
                   <Eye size={14} aria-hidden="true" />
-                  View Response Dossier
+                  View Ready Packet
                 </button>
               </div>
             </div>
@@ -557,17 +556,17 @@ export const LandingView: React.FC<LandingViewProps> = ({
       <section className="cb-section cb-section-narrow">
         <h2 className="heading-section cb-center">One Plan Set, Two Timelines</h2>
         <p className="cb-section-lead cb-center">
-          Catch missing callouts and failing physics before Round 1 instead of losing months at the
-          counter.
+          Catch missing notes and math errors before you apply &mdash; instead of waiting months at
+          the city counter.
         </p>
 
         <article className="cb-card cb-timeline-card">
           <div className="cb-timeline-track">
             <div className="cb-track-label cb-text-coral">AT THE COUNTER TODAY</div>
             <div className="cb-track-nodes">
-              <div className="cb-t-node cb-t-fail">1st Submittal (Week 1)</div>
+              <div className="cb-t-node cb-t-fail">1st Application (Week 1)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-fail">Redlined Round 2 (Mo 3)</div>
+              <div className="cb-t-node cb-t-fail">Returned with Fixes (Mo 3)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
               <div className="cb-t-node cb-t-fail">Missing Stamp / Slope (Mo 5)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
@@ -578,11 +577,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <div className="cb-timeline-track cb-mt-3">
             <div className="cb-track-label cb-text-moss">WITH PERMITFLOW PRE-CHECK</div>
             <div className="cb-track-nodes">
-              <div className="cb-t-node cb-t-pass">Physics &amp; Skill Check (&lt;1s)</div>
+              <div className="cb-t-node cb-t-pass">Instant Code Check (&lt;1s)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-pass">Jira Gate Verified (100/100)</div>
+              <div className="cb-t-node cb-t-pass">All Checks Passed (100/100)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-pass">Clean Submittal (Mo 1–2)</div>
+              <div className="cb-t-node cb-t-pass">Smooth Approval (Mo 1–2)</div>
             </div>
           </div>
         </article>
@@ -594,20 +593,21 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <article className="cb-card cb-border-moss">
             <div className="cb-icon-title">
               <Wrench size={18} className="cb-text-moss" aria-hidden="true" />
-              <h3 className="heading-card">Builders &amp; Expediters</h3>
+              <h3 className="heading-card">Builders &amp; Contractors</h3>
             </div>
             <p className="cb-body-muted">
-              Verify site measurements, assign discipline Jira tasks, and build citation-backed
-              resubmittal packets.
+              Double-check field measurements, assign team tasks in Jira, and prepare a clean city
+              reply letter.
             </p>
           </article>
           <article className="cb-card cb-border-soil">
             <div className="cb-icon-title">
               <Landmark size={18} className="cb-text-soil" aria-hidden="true" />
-              <h3 className="heading-card">City Plan Checkers</h3>
+              <h3 className="heading-card">City Plan Reviewers</h3>
             </div>
             <p className="cb-body-muted">
-              Confirm DFU totals, drainage slopes, fire details, and SHA-256 history in one view.
+              Check pipe capacity, drainage slopes, fire details, and edit history in one clear
+              screen.
             </p>
           </article>
         </div>
@@ -618,24 +618,26 @@ export const LandingView: React.FC<LandingViewProps> = ({
         <div className="cb-grid-3">
           <article className="cb-card">
             <Cpu size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">Deterministic Physics</h3>
+            <h3 className="heading-card">Real Math, Zero Guessing</h3>
             <p className="cb-body-muted">
-              CPC hydraulics, CRC grading, and fire ratings verified in code &mdash; never guessed.
+              Pipe sizes, yard slopes, and fire spacing are calculated by verified formulas &mdash;
+              never guessed by AI.
             </p>
           </article>
           <article className="cb-card">
             <ShieldCheck size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">Native Jira Gate</h3>
+            <h3 className="heading-card">Built-In Approval Lock</h3>
             <p className="cb-body-muted">
-              Workflow transitions stay locked until every sheet citation and stamp reaches 100/100.
+              Keeps your Jira task locked until every drawing note, slope check, and stamp reaches
+              100/100.
             </p>
           </article>
           <article className="cb-card">
             <Database size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">Runs 100% on Forge</h3>
+            <h3 className="heading-card">100% Inside Atlassian</h3>
             <p className="cb-body-muted">
-              Zero external servers or LLM billing &mdash; built natively on Forge SQL, Realtime,
-              Rovo, and Confluence.
+              Works seamlessly inside Jira, Confluence, and Rovo &mdash; no external servers or
+              extra AI fees.
             </p>
           </article>
         </div>
@@ -652,17 +654,17 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <div>
             <AlertTriangle size={20} className="cb-text-coral cb-stat-icon" aria-hidden="true" />
             <p className="cb-stat-num">90%+</p>
-            <p className="cb-stat-label">hit corrections on Round 1</p>
+            <p className="cb-stat-label">get sent back for fixes</p>
           </div>
           <div>
             <Search size={20} className="cb-text-soil cb-stat-icon" aria-hidden="true" />
             <p className="cb-stat-num">24 / 24</p>
-            <p className="cb-stat-label">passing test invariants</p>
+            <p className="cb-stat-label">verified safety checks</p>
           </div>
           <div>
             <Compass size={20} className="cb-text-moss cb-stat-icon" aria-hidden="true" />
-            <p className="cb-stat-num">0 External</p>
-            <p className="cb-stat-label">egress permissions</p>
+            <p className="cb-stat-num">100% Private</p>
+            <p className="cb-stat-label">zero outside data sharing</p>
           </div>
         </div>
       </section>

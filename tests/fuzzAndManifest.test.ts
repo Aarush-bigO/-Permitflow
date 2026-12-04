@@ -250,8 +250,13 @@ describe('Forge Manifest, Runs-on-Atlassian, Rovo Skill & Entry Exports Invarian
       }
     }
 
-    // UI bundle folder invariant
-    const uiDir = path.join(ROOT, doc.resources[0].path);
-    expect(fs.existsSync(path.join(uiDir, 'index.html'))).toBe(true);
+    // UI source + build resource path invariant (works both before and after build:ui)
+    const uiDistDir = path.join(ROOT, doc.resources[0].path);
+    const uiRootDir = path.dirname(uiDistDir);
+    expect(fs.existsSync(path.join(uiRootDir, 'index.html'))).toBe(true);
+    expect(fs.existsSync(path.join(uiRootDir, 'src', 'App.tsx'))).toBe(true);
+    if (fs.existsSync(uiDistDir)) {
+      expect(fs.existsSync(path.join(uiDistDir, 'index.html'))).toBe(true);
+    }
   });
 });

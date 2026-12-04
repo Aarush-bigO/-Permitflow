@@ -27,8 +27,8 @@ Built for **Atlassian Codegeist 2026** (`Apps for Specialized Industries` + `Bes
 ## Local Verification & Forge Deployment
 
 ```bash
-# 1. Install, typecheck, run deterministic + 50-seed fuzz + manifest tests, and build Custom UI
-npm install
+# 1. Install backend + UI deps, typecheck, build Custom UI, and run all 24 tests
+npm run setup
 npm run build
 
 # 2. Authenticate Forge CLI (uses bundled Node v24 LTS via ./scripts/forge.sh)

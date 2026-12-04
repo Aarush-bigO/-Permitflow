@@ -70,40 +70,24 @@ export class SqlPermitStore implements PermitStorePort {
     const json = JSON.stringify(project);
     const issueKey = project.jiraIssueKey ? project.jiraIssueKey.toUpperCase() : null;
 
-    const existing = await sql
-      .prepare<{ project_id: string }>(
-        'SELECT project_id FROM permit_projects WHERE project_id = ?',
+    await sql
+      .prepare(
+        `INSERT INTO permit_projects (project_id, permit_number, jira_issue_key, payload_json, updated_at)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           permit_number = VALUES(permit_number),
+           jira_issue_key = VALUES(jira_issue_key),
+           payload_json = VALUES(payload_json),
+           updated_at = VALUES(updated_at)`,
       )
-      .bindParams(project.projectId)
+      .bindParams(
+        project.projectId,
+        project.permitNumber,
+        issueKey,
+        json,
+        project.updatedAt,
+      )
       .execute();
-
-    if (existing.rows && existing.rows.length > 0) {
-      await sql
-        .prepare(
-          'UPDATE permit_projects SET permit_number = ?, jira_issue_key = ?, payload_json = ?, updated_at = ? WHERE project_id = ?',
-        )
-        .bindParams(
-          project.permitNumber,
-          issueKey,
-          json,
-          project.updatedAt,
-          project.projectId,
-        )
-        .execute();
-    } else {
-      await sql
-        .prepare(
-          'INSERT INTO permit_projects (project_id, permit_number, jira_issue_key, payload_json, updated_at) VALUES (?, ?, ?, ?, ?)',
-        )
-        .bindParams(
-          project.projectId,
-          project.permitNumber,
-          issueKey,
-          json,
-          project.updatedAt,
-        )
-        .execute();
-    }
   }
 
   async listProjects(): Promise<PermitProject[]> {

@@ -47,13 +47,15 @@ resolver.define('getBootstrap', async ({ payload, context }) => {
 
   const service = makeService();
   const { project, readiness } = await service.getOrSeedDefault(projectId, issueKey);
-  const realtime = await issueRealtimeSubscriptionToken(project.projectId);
-  const teamworkGraph = await fetchTeamworkGraphSnapshot({
-    issueKey: issueKey ?? project.jiraIssueKey,
-    projectId: ctx?.extension?.project?.id,
-    cloudId: ctx?.cloudId,
-    permitNumber: project.permitNumber,
-  });
+  const [realtime, teamworkGraph] = await Promise.all([
+    issueRealtimeSubscriptionToken(project.projectId),
+    fetchTeamworkGraphSnapshot({
+      issueKey: issueKey ?? project.jiraIssueKey,
+      projectId: ctx?.extension?.project?.id,
+      cloudId: ctx?.cloudId,
+      permitNumber: project.permitNumber,
+    }),
+  ]);
 
   return {
     project,
@@ -237,19 +239,19 @@ resolver.define('spawnJiraSubtasks', async ({ payload, context }) => {
     project.jiraIssueKey;
 
   // Seamless Global Page UX: auto-create parent permit issue if none bound yet
+  let refreshed = project;
   if (!parentIssueKey) {
     const parentRes = await createOrFindPermitParentIssue(project);
     if (!parentRes.ok || !parentRes.issueKey) {
       return { created: [], note: parentRes.note };
     }
     parentIssueKey = parentRes.issueKey;
-    await store.saveProject({ ...project, jiraIssueKey: parentIssueKey });
+    refreshed = { ...project, jiraIssueKey: parentIssueKey };
+    await store.saveProject(refreshed);
+  } else if (refreshed.jiraIssueKey !== parentIssueKey) {
+    refreshed = { ...refreshed, jiraIssueKey: parentIssueKey };
   }
 
-  const refreshed = (await store.getProject(project.projectId)) ?? {
-    ...project,
-    jiraIssueKey: parentIssueKey,
-  };
   const res = await spawnDisciplineTasks(parentIssueKey, refreshed.corrections);
   const updatedProject =
     res.created.length > 0

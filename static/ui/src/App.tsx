@@ -54,7 +54,7 @@ export const App: React.FC = () => {
   const [editItemNumber, setEditItemNumber] = useState('4');
   const [editSheets, setEditSheets] = useState('A1,A2');
   const [editNotes, setEditNotes] = useState(
-    'Verified 4" ABS lateral (34 DFU vs 216 max) & 3/4" Cu tee @ N hose bib per CPC Table 702.1.',
+    'Verified 4" ABS drain pipe (34 of 216 units) & 3/4" copper water tee (~30 GPM meter).',
   );
 
   const [drainSize, setDrainSize] = useState<3 | 4 | 6>(4);
@@ -195,8 +195,8 @@ export const App: React.FC = () => {
         kind: mode === 'reconciled' ? 'ok' : 'warn',
         text:
           mode === 'reconciled'
-            ? 'Loaded verified Placentia J25-434 state (Readiness 100/100).'
-            : 'Reset to initial 2nd-Review blocked state (see failing physics & stamp gates).',
+            ? 'Loaded verified Placentia J25-434 fixes (100/100 Ready).'
+            : 'Reset to starting state so you can test each fix.',
       });
     } finally {
       setBusy(false);
@@ -227,7 +227,7 @@ export const App: React.FC = () => {
       setDossierPreview(dos.dossier);
       setBanner({
         kind: 'ok',
-        text: `Applied Cameron (GC) verified field measurements + PE stamps -> Readiness ${res.readiness.readinessScore}/100!`,
+        text: `Applied contractor measurements and engineer stamps. Readiness is now ${res.readiness.readinessScore}/100.`,
       });
       emitTopoPulse();
     } finally {
@@ -297,9 +297,15 @@ export const App: React.FC = () => {
         citedSheets: sheets,
       });
       if (!res.ok) {
+        const prefix =
+          res.code === 'SECURITY_GUARD_REFUSED'
+            ? 'Safety Block'
+            : res.code === 'INVALID_SHEET_CITATION'
+              ? 'Invalid Page'
+              : 'Blocked';
         setBanner({
           kind: 'err',
-          text: `${res.code ?? 'REJECTED'}: ${res.error ?? 'Blocked by guard.'}`,
+          text: `${prefix}: ${res.error ?? 'Could not save this update.'}`,
         });
         emitTopoPulse();
         await loadBootstrap(false);
@@ -309,7 +315,7 @@ export const App: React.FC = () => {
         );
         setBanner({
           kind: 'ok',
-          text: `Item #${editItemNumber} verified against manifest sheets (${sheets.join(', ')}).`,
+          text: `Saved fix for item #${editItemNumber} on sheet(s) ${sheets.join(', ')}.`,
         });
       }
     } finally {
@@ -367,7 +373,7 @@ export const App: React.FC = () => {
       setData((prev) => (prev ? { ...prev, ...res } : prev));
       setBanner({
         kind: res.readiness.canResubmit ? 'ok' : 'warn',
-        text: `Updated engineering specs in Forge SQL -> Readiness ${res.readiness.readinessScore}/100.`,
+        text: `Saved updated measurements. Readiness score: ${res.readiness.readinessScore}/100.`,
       });
     } finally {
       setBusy(false);
@@ -384,8 +390,8 @@ export const App: React.FC = () => {
       setBanner({
         kind: res.intact ? 'ok' : 'err',
         text: res.intact
-          ? 'SHA-256 audit chain intact.'
-          : `SHA-256 TAMPER TEST CAUGHT FORGERY AT SEQUENCE #${res.brokenAtSeq}! Production ledger in Forge SQL remains unmodified.`,
+          ? 'Change history verified and intact.'
+          : `Change test caught an unauthorized edit at entry #${res.brokenAtSeq}. Your saved records remain safe.`,
       });
       emitTopoPulse();
     } finally {
@@ -456,7 +462,7 @@ export const App: React.FC = () => {
       setStage('results');
       setBanner({
         kind: 'ok',
-        text: `Showcase loaded: ${res.project.permitNumber} reconciled (100/100 Readiness).`,
+        text: `Loaded finished demo for ${res.project.permitNumber} (${res.readiness.readinessScore}/100 Ready).`,
       });
     } finally {
       setBusy(false);
@@ -520,7 +526,7 @@ export const App: React.FC = () => {
       <div className="bg-permitflow-gradient bg-topo-lines">
         <div className="cb-loading-shell">
           <PermitLogo subtitle="Forge Workspace" />
-          <p className="cb-body-muted">Connecting to Forge SQL &amp; Realtime...</p>
+          <p className="cb-body-muted">Loading your permit workspace...</p>
         </div>
       </div>
     );

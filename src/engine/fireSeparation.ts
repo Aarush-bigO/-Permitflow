@@ -66,7 +66,7 @@ export function evaluateFireSeparation(
       code: 'CRC_R302_1_OPENINGS_EXCEEDED',
       severity: 'BLOCKER',
       citation: 'CRC R302.1 Table R302.1(1)',
-      message: `Openings within 3–5 ft must be <= 25% of wall area and fire-rated assemblies.`,
+      message: `Openings within 3 to 5 ft must be <= 25% of wall area and fire-rated assemblies.`,
     });
   }
 
@@ -75,8 +75,8 @@ export function evaluateFireSeparation(
     severity: 'PASS',
     citation: 'Gov. Code § 66314(d)(12)',
     message: sprinklersExemptPer66314
-      ? 'Primary dwelling lacks fire sprinklers -> ADU fire sprinklers NOT required per state law, but CRC R302.1 passive fire-rating still applies.'
-      : 'Primary dwelling has fire sprinklers -> ADU fire sprinkler alignment applies.',
+      ? 'Primary dwelling lacks fire sprinklers, so ADU fire sprinklers are not required per state law, though CRC R302.1 fire-rating still applies.'
+      : 'Primary dwelling has fire sprinklers, so ADU fire sprinkler rules apply.',
   });
 
   return {

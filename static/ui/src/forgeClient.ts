@@ -84,7 +84,7 @@ export async function openRovoCopilot(
   if (isStandaloneBrowser()) {
     return {
       ok: false,
-      note: `Rovo Chat Drawer opens inside live Atlassian Jira Cloud. On localhost, test the deterministic actions directly via Tabs 1–4 (Rovo prompt would audit ${permitNumber}).`,
+      note: `Rovo Chat opens inside Jira Cloud. Here in local preview, test any fix directly in Tabs 1 to 4 (Rovo would check permit ${permitNumber}).`,
     };
   }
   const { rovo } = await getForgeBridge();

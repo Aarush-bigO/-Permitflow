@@ -54,7 +54,7 @@ export async function issueUpdatedTrigger(
       await broadcastPermitEvent({
         projectId: updated.project.projectId,
         eventType: 'CORRECTION_UPDATED',
-        summary: `Sub-task ${issueKey} Done -> Item #${matched.itemNumber} auto-verified`,
+        summary: `Task ${issueKey} Done, Item #${matched.itemNumber} marked verified`,
         readinessScore: readiness.readinessScore,
         canResubmit: readiness.canResubmit,
       });

@@ -387,7 +387,7 @@ export async function resolveCorrectionItemAction(
       await broadcastPermitEvent({
         projectId: project.projectId,
         eventType: 'CORRECTION_UPDATED',
-        summary: `MCP/Rovo updated Item #${payload.itemNumber} -> ${status}`,
+        summary: `Rovo updated Item #${payload.itemNumber} to ${status}`,
         readinessScore: readiness.readinessScore,
         canResubmit: readiness.canResubmit,
       });

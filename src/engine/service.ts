@@ -57,7 +57,7 @@ export class PermitService {
       project.auditChain = appendAuditEvent(project.auditChain, {
         actor,
         action: 'PROJECT_ACTIVATED',
-        detail: `Activated ${project.permitNumber} (${mode}) for ${jiraIssueKey ?? 'Global Console'}.`,
+        detail: `Opened ${project.permitNumber} (${mode}) for ${jiraIssueKey ?? 'Workspace View'}.`,
       });
     }
     await this.store.saveProject(project);
@@ -163,7 +163,7 @@ export class PermitService {
       auditChain: appendAuditEvent(project.auditChain, {
         actor: params.actor,
         action: 'CORRECTION_UPDATED',
-        detail: `Item #${updatedCorrections[idx].itemNumber} -> ${params.status} (${params.citedSheets.join(', ')})`,
+        detail: `Item #${updatedCorrections[idx].itemNumber} set to ${params.status} (${params.citedSheets.join(', ')})`,
       }),
     };
 
@@ -231,7 +231,7 @@ export class PermitService {
       auditChain: appendAuditEvent(project.auditChain, {
         actor,
         action: 'JIRA_SUBTASKS_LINKED',
-        detail: `Linked ${mappings.length} discipline Jira sub-task(s): ${mappings.map((m) => `${m.itemNumber}->${m.subtaskKey}`).join(', ')}`,
+        detail: `Linked ${mappings.length} Jira task(s): ${mappings.map((m) => `#${m.itemNumber} to ${m.subtaskKey}`).join(', ')}`,
       }),
     };
     await this.store.saveProject(nextProject);

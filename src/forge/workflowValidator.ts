@@ -49,6 +49,6 @@ export async function workflowGateValidator(
   const topBlockers = readiness.blockers.slice(0, 3).join(' | ');
   return {
     result: false,
-    errorMessage: `PermitFlow Blocked (${readiness.permitNumber}, ${readiness.readinessScore}/100): ${readiness.blockerCount} gate(s) failing — ${topBlockers}`,
+    errorMessage: `PermitFlow Blocked (${readiness.permitNumber}, ${readiness.readinessScore}/100): ${readiness.blockerCount} item(s) still open: ${topBlockers}`,
   };
 }

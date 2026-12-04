@@ -46,7 +46,7 @@ export function createPlacentiaProject(
       affectedSheets: ['CS', 'A1', 'A3', 'S1', 'S3'],
       citedCodes: ['B&P Code 5536.1', 'B&P Code 5802', 'B&P Code 6735'],
       resolutionNotes: isReconciled
-        ? 'Architectural sheets stamped & dated by C. Sanchez; structural sheets SN1–S3 stamped & dated by J. Gonzalez, PE (#25109).'
+        ? 'Architectural sheets stamped & dated by C. Sanchez; structural sheets SN1 through S3 stamped & dated by J. Gonzalez, PE (#25109).'
         : 'Pending final design professional stamps and signing dates across revised sheets.',
       verifiedBy: isReconciled ? 'J. Gonzalez, PE / C. Sanchez' : undefined,
       verifiedAt: isReconciled ? now : undefined,
@@ -62,7 +62,7 @@ export function createPlacentiaProject(
       affectedSheets: ['CS', 'A1', 'A1.1', 'A2', 'A3'],
       citedCodes: ['B&P Code 5536.1'],
       resolutionNotes: isReconciled
-        ? 'Original ink wet signatures verified on architectural sheets CS–A3.'
+        ? 'Original ink wet signatures verified on architectural sheets CS through A3.'
         : 'Pending original ink wet signature sign-off on revised plan sheets.',
       verifiedBy: isReconciled ? 'C. Sanchez' : undefined,
       verifiedAt: isReconciled ? now : undefined,
@@ -213,9 +213,9 @@ export function createPlacentiaProject(
     city: 'Placentia',
     jurisdictionCode: 'CA-PLACENTIA-O-2025-05',
     reviewCycle: 2,
-    planChecker: 'Gabriel Linares, 1st — CSG Consultants',
+    planChecker: 'Gabriel Linares, 1st (CSG Consultants)',
     contractor: 'Cameron (GC)',
-    architect: 'C. Sanchez — Ideal ADU Design',
+    architect: 'C. Sanchez (Ideal ADU Design)',
     structuralEngineer: 'J. Gonzalez, PE (Job #25109)',
     aduSummary: 'New Detached ADU (600 sq ft, 1 BR) + 6x4 ft Covered Landing Patio',
     jiraIssueKey,
@@ -278,7 +278,7 @@ export function createPlacentiaProject(
             { corner: 'SE', gradeElevationFt: 103.15, surface: 'hardscape', runDistanceFt: 10 },
             { corner: 'SW', gradeElevationFt: 102.9, surface: 'landscape', runDistanceFt: 10 },
           ],
-          overallDrainageDirection: 'Unverified — Sheet A1.1 only shows demolition roof plan',
+          overallDrainageDirection: 'Unverified: Sheet A1.1 only shows demolition roof plan',
           forReferenceOnlyStated: false,
           gradingShownOnPlan: false,
         },

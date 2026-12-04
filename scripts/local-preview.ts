@@ -81,7 +81,7 @@ async function handleResolver(
           issueKey: project.jiraIssueKey,
           items: linkedItems,
           teams: ['AEC Structural & ADU Compliance (Local Preview)'],
-          note: 'Localhost simulator active — running real TypeScript engineering & SHA-256 engine with simulated Jira/Confluence bridge.',
+          note: 'Localhost simulator active, running real engineering checks with simulated Jira and Confluence.',
         },
         issueKey: project.jiraIssueKey ?? null,
         appId: 'ari:cloud:ecosystem::app/local-preview',
@@ -108,7 +108,7 @@ async function handleResolver(
       const res = await service.applyVerifiedFieldPackage(projectId, 'Cameron (GC)');
       broadcastSse({
         eventType: 'FIELD_PACKAGE_APPLIED',
-        summary: `All Placentia J25-434 field checks reconciled -> ${res.readiness.readinessScore}/100`,
+        summary: `Applied all Placentia J25-434 field fixes (Score: ${res.readiness.readinessScore}/100)`,
       });
       return res;
     }
@@ -166,7 +166,7 @@ async function handleResolver(
       );
       broadcastSse({
         eventType: 'ENGINEERING_SPEC_UPDATED',
-        summary: `Recomputed ${Object.keys(patch).join(', ')} -> ${res.readiness.readinessScore}/100`,
+        summary: `Recalculated ${Object.keys(patch).join(', ')} (Score: ${res.readiness.readinessScore}/100)`,
       });
       return res;
     }
@@ -206,7 +206,7 @@ async function handleResolver(
       return {
         ok: true,
         issueKey,
-        note: `Created & bound simulated Jira permit issue ${issueKey} (localhost preview mode).`,
+        note: `Linked permit ${issueKey} in local preview.`,
         project: updated,
         readiness,
       };
@@ -254,7 +254,7 @@ async function handleResolver(
       const dossier = await service.buildResubmittalDossier(projectId);
       broadcastSse({
         eventType: 'CONFLUENCE_PUBLISHED',
-        summary: 'Generated local Resubmittal Dossier Markdown preview.',
+        summary: 'Generated local permit response packet preview.',
       });
       return {
         published: false,

@@ -96,7 +96,7 @@ resolver.define('applyVerifiedFieldPackage', async ({ payload, context }) => {
   await broadcastPermitEvent({
     projectId: project.projectId,
     eventType: 'FIELD_PACKAGE_APPLIED',
-    summary: `All Placentia J25-434 field checks reconciled -> ${readiness.readinessScore}/100`,
+    summary: `Applied Placentia J25-434 field fixes (${readiness.readinessScore}/100)`,
     readinessScore: readiness.readinessScore,
     canResubmit: readiness.canResubmit,
   });
@@ -169,7 +169,7 @@ resolver.define('updateEngineeringSpecs', async ({ payload, context }) => {
   await broadcastPermitEvent({
     projectId: project.projectId,
     eventType: 'ENGINEERING_SPEC_UPDATED',
-    summary: `Recomputed ${Object.keys(patch).join(', ')} -> Score ${readiness.readinessScore}/100`,
+    summary: `Updated ${Object.keys(patch).join(', ')} (Score ${readiness.readinessScore}/100)`,
     readinessScore: readiness.readinessScore,
     canResubmit: readiness.canResubmit,
   });
@@ -265,7 +265,7 @@ resolver.define('spawnJiraSubtasks', async ({ payload, context }) => {
   if (res.created.length > 0) {
     await postJiraAuditComment(
       parentIssueKey,
-      `PermitFlow spawned ${res.created.length} discipline sub-task(s): ${res.created.map((c) => `#${c.itemNumber} -> ${c.subtaskKey}`).join(', ')}`,
+      `PermitFlow created ${res.created.length} Jira task(s): ${res.created.map((c) => `#${c.itemNumber}: ${c.subtaskKey}`).join(', ')}`,
     );
   }
   return { ...res, issueKey: parentIssueKey, project: updatedProject };

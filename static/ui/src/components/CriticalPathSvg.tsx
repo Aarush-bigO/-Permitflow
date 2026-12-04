@@ -18,7 +18,7 @@ export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = ({ readiness }) =
       <svg
         viewBox="0 0 820 190"
         role="img"
-        aria-label="Placentia permit resubmittal critical path dependency flow"
+        aria-label="Step-by-step workflow showing how drawing fixes lead to city permit approval"
         className="cb-critical-svg"
       >
         <defs>
@@ -53,13 +53,13 @@ export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = ({ readiness }) =
             strokeWidth="1.5"
           />
           <text x="12" y="24" fontSize="11.5" fontWeight="700" fill="#1c1917">
-            1. Field Answers
+            1. Site Measurements
           </text>
           <text x="12" y="42" fontSize="10" fill="#5c6676">
-            Items #4 (DFU/Meter)
+            Items #4 (Pipes) &amp;
           </text>
           <text x="12" y="57" fontSize="10" fill="#5c6676">
-            &amp; #11 (Pad Grades)
+            #11 (Yard Slopes)
           </text>
         </g>
 
@@ -74,13 +74,13 @@ export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = ({ readiness }) =
             strokeWidth="1.5"
           />
           <text x="12" y="23" fontSize="11.5" fontWeight="700" fill="#1c1917">
-            2A. Designer (Parallel)
+            2A. Designer Drawings
           </text>
           <text x="12" y="40" fontSize="10" fill="#5c6676">
             Sheets CS, A1, A1.1, A3
           </text>
           <text x="12" y="55" fontSize="10" fill="#2d6a4f">
-            Type X Soffit, Slopes &amp; Notes
+            Fire ceiling, slopes &amp; notes
           </text>
         </g>
 
@@ -95,13 +95,13 @@ export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = ({ readiness }) =
             strokeWidth="1.5"
           />
           <text x="12" y="23" fontSize="11.5" fontWeight="700" fill="#1c1917">
-            2B. Structural PE (Parallel)
+            2B. Structural Engineer
           </text>
           <text x="12" y="40" fontSize="10" fill="#5c6676">
-            Sheets S1 &amp; S3 + ASCE 7-16
+            Sheets S1 &amp; S3 + Wind
           </text>
           <text x="12" y="55" fontSize="10" fill="#2d6a4f">
-            6&apos;x4&apos; Canopy &amp; Lag Screws
+            6&apos;x4&apos; Canopy &amp; Bolt Details
           </text>
         </g>
 
@@ -116,7 +116,7 @@ export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = ({ readiness }) =
             strokeWidth="1.5"
           />
           <text x="12" y="24" fontSize="11.5" fontWeight="700" fill="#1c1917">
-            3. Wet Stamps &amp; Gate
+            3. Final Stamps &amp; Check
           </text>
           <text x="12" y="42" fontSize="10" fill="#5c6676">
             Items #3a, #3b, #3d
@@ -137,18 +137,18 @@ export const CriticalPathSvg: React.FC<CriticalPathSvgProps> = ({ readiness }) =
             strokeWidth="1.6"
           />
           <text x="12" y="25" fontSize="11.5" fontWeight="700" fill={ready ? '#f0fff4' : '#1c1917'}>
-            4. City Resubmittal
+            4. Ready for City
           </text>
           <text x="12" y="43" fontSize="10" fill={ready ? '#d1fae5' : '#5c6676'}>
-            {ready ? 'Jira Gate: UNLOCKED' : 'Jira Gate: BLOCKED'}
+            {ready ? 'Jira Lock: Open' : 'Jira Lock: Held'}
           </text>
           <text x="12" y="58" fontSize="10" fill={ready ? '#d1fae5' : '#5c6676'}>
-            Confluence Dossier (#1, #2)
+            Confluence Packet (#1, #2)
           </text>
         </g>
       </svg>
       <figcaption className="cb-meta-sub cb-center">
-        Parallel critical path: Architectural &amp; Structural corrections execute concurrently before final wet-stamp verification and Jira transition unlock.
+        Design and engineering fixes happen side by side before final stamps and Jira approval.
       </figcaption>
     </figure>
   );

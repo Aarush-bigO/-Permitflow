@@ -161,7 +161,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
           />
           <div className="cb-row-info">
             <span className="cb-row-title">
-              {project.permitNumber} &mdash; {project.address}, {project.city}
+              {project.permitNumber}: {project.address}, {project.city}
             </span>
             <span className="cb-meta-sub">{project.aduSummary}</span>
           </div>

@@ -87,7 +87,7 @@ export async function createOrFindPermitParentIssue(
       body: JSON.stringify({
         fields: {
           project: { key: firstProj.key },
-          summary: `[PermitFlow ${project.permitNumber}] ${project.address} — ${project.aduSummary}`,
+          summary: `[PermitFlow ${project.permitNumber}] ${project.address}: ${project.aduSummary}`,
           issuetype: { name: issueTypeName },
           description: {
             type: 'doc',
@@ -301,9 +301,9 @@ export async function publishDossierToConfluence(
       };
     }
 
-    const title = `PermitFlow Resubmittal — ${project.permitNumber} (${project.address}) [${new Date().toISOString().slice(0, 16)}]`;
+    const title = `PermitFlow Packet: ${project.permitNumber} (${project.address}) [${new Date().toISOString().slice(0, 16)}]`;
     const bodyHtml = [
-      `<p><strong>Status:</strong> ${escapeHtml(dossier.canResubmit ? 'READY FOR CITY RESUBMITTAL' : 'DRAFT / BLOCKED')} &mdash; Readiness Score: <strong>${dossier.readinessScore}/100</strong></p>`,
+      `<p><strong>Status:</strong> ${escapeHtml(dossier.canResubmit ? 'READY FOR CITY SUBMISSION' : 'DRAFT / BLOCKED')}, Readiness Score: <strong>${dossier.readinessScore}/100</strong></p>`,
       `<pre>${escapeHtml(dossier.responseLetterMd)}</pre>`,
       `<hr/>`,
       `<pre>${escapeHtml(dossier.professionalScopeMd)}</pre>`,

@@ -123,7 +123,7 @@ export function evaluatePlumbingHydraulics(spec: PlumbingSpec): PlumbingEvaluati
       code: 'CPC_610_WATER_METER_WARN',
       severity: combinedEstimatedPeakGpm > meterCapacityGpm ? 'BLOCKER' : 'WARN',
       citation: 'CPC § 610 / Item 4',
-      message: `Meter (${spec.waterMeterInches}", ~${meterCapacityGpm} GPM) vs estimated combined peak (${combinedEstimatedPeakGpm} GPM): verify fixture demand calculation or upgrade to 3/4"–1" meter.`,
+      message: `Meter (${spec.waterMeterInches}", ~${meterCapacityGpm} GPM) vs estimated combined peak (${combinedEstimatedPeakGpm} GPM): verify fixture demand or upgrade to a 3/4" or 1" meter.`,
     });
   } else {
     findings.push({

@@ -82,8 +82,8 @@ const InnerArchitectureModal: React.FC<{
                 <span className="cb-tag">15 Plan Sheets</span>
               </div>
               <p className="cb-body-muted">
-                Every sheet in your permit set (Site Plan, Floor Plan, Elevations, Structural) is
-                indexed so answers only point to real drawing pages.
+                Every drawing page in your permit set (Site Plan, Floor Plan, Elevations,
+                Structural) is listed so notes only point to real sheets.
               </p>
             </div>
             <div className="cb-markup-item">
@@ -132,10 +132,10 @@ const InnerArchitectureModal: React.FC<{
           </div>
           <div className="cb-mini-grid">
             <div className="cb-mini-stat">
-              <strong>Max Height:</strong> 16&ndash;25 ft by type
+              <strong>Max Height:</strong> 16 to 25 ft by type
             </div>
             <div className="cb-mini-stat">
-              <strong>Max Size:</strong> 850&ndash;1,200 sq ft
+              <strong>Max Size:</strong> 850 to 1,200 sq ft
             </div>
             <div className="cb-mini-stat">
               <strong>Lot Setbacks:</strong> 4 ft side &amp; rear
@@ -145,8 +145,8 @@ const InnerArchitectureModal: React.FC<{
             </div>
           </div>
           <p className="cb-body-muted cb-mt-2">
-            Runs 100% privately inside Atlassian Cloud (<strong>41 local rule guides</strong>,
-            zero external servers, and built-in security screening against bad inputs).
+            Runs privately inside Atlassian Cloud with <strong>41 local rule guides</strong>,
+            zero external servers, and built-in checks against bad inputs.
           </p>
         </div>
 

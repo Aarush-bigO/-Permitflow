@@ -19,41 +19,41 @@ export function composeResubmittalDossier(
 ): ResubmittalDossier {
   const readiness = evaluatePermitReadiness(project);
   const statusBanner = readiness.canResubmit
-    ? 'READY FOR CITY RESUBMITTAL (ALL GATES PASSED)'
-    : `DRAFT / BLOCKED — ${readiness.blockerCount} GATE BLOCKER(S) REMAINING`;
+    ? 'READY FOR CITY SUBMISSION (ALL CHECKS PASSED)'
+    : `DRAFT / BLOCKED (${readiness.blockerCount} ITEM(S) REMAINING)`;
 
   const responseLines: string[] = [
-    `# Response to Plan Check Comments (${statusBanner})`,
-    `## Review Cycle ${project.reviewCycle} — ${project.address}, ${project.city}`,
+    `# Response to City Review Notes (${statusBanner})`,
+    `## Review Round ${project.reviewCycle}: ${project.address}, ${project.city}`,
     `### Permit No. ${project.permitNumber} | ${project.aduSummary}`,
     '',
-    `**Plan Checker:** ${project.planChecker}`,
-    `**General Contractor:** ${project.contractor}`,
+    `**City Reviewer:** ${project.planChecker}`,
+    `**Contractor:** ${project.contractor}`,
     `**Design Team:** ${project.architect} | ${project.structuralEngineer}`,
-    `**Readiness Score:** ${readiness.readinessScore}/100 | **SHA-256 Chain:** ${readiness.auditChainValid ? `Verified (${project.auditChain.length} events)` : 'FAILED'}`,
+    `**Readiness Score:** ${readiness.readinessScore}/100 | **Change History:** ${readiness.auditChainValid ? `Verified (${project.auditChain.length} entries)` : 'FAILED'}`,
     '',
     '---',
     '',
-    '### Verified Engineering Calculations',
+    '### Verified Plumbing, Slope & Fire Checks',
     `- **Plumbing Capacity (CPC Table 702.1):** ${readiness.plumbing.existingDfu} existing + ${readiness.plumbing.aduDfu} ADU = **${readiness.plumbing.totalDfu} DFU** on ${project.plumbing.existingDrainSizeInches}" lateral (max ${readiness.plumbing.drainCapacityDfu} DFU, ${readiness.plumbing.utilizationPct}% used). Meter: ${project.plumbing.waterMeterInches}" (~${readiness.plumbing.meterCapacityGpm} GPM).`,
-    `- **Grading & Drainage (CRC R401.3):** FFE ${project.grading.finishedFloorElevationFt}' — ` +
+    `- **Grading & Drainage (CRC R401.3):** Floor height ${project.grading.finishedFloorElevationFt}'. ` +
       readiness.grading.cornerResults
         .map((c) => `${c.corner}=${c.slopePct}% (${c.surface}, req >=${c.requiredMinSlopePct}%)`)
         .join('; ') +
       `. Overall runoff: ${project.grading.overallDrainageDirection}.`,
-    `- **Fire Separation (CRC R302.1 / Gov. Code § 66314(d)(12)):** Zone ${readiness.fire.zone}, Projection ${project.fire.projectionDistanceToLineFt} ft — ${project.fire.projectionUnderside1HrRated ? project.fire.undersideAssemblySpec : '1-hr soffit assembly PENDING'}.`,
+    `- **Fire Separation (CRC R302.1 / Gov. Code § 66314(d)(12)):** Zone ${readiness.fire.zone}, Projection ${project.fire.projectionDistanceToLineFt} ft: ${project.fire.projectionUnderside1HrRated ? project.fire.undersideAssemblySpec : '1-hr fire ceiling pending'}.`,
     '',
     '---',
     '',
-    '### Item-by-Item Plan Check Responses',
+    '### Item-by-Item City Responses',
   ];
 
   for (const item of project.corrections) {
     const sheets =
       item.affectedSheets.length > 0 ? item.affectedSheets.join(', ') : 'General';
     responseLines.push(
-      `#### Item ${item.itemNumber} — ${item.title} [${item.status}]`,
-      `- **Sheets:** ${sheets} | **Codes:** ${item.citedCodes.join(', ') || 'Procedural'} | **Owner:** ${item.assignedRole}`,
+      `#### Item ${item.itemNumber}: ${item.title} [${item.status}]`,
+      `- **Sheets:** ${sheets} | **Rules:** ${item.citedCodes.join(', ') || 'General'} | **Owner:** ${item.assignedRole}`,
       `- **Response:** ${item.resolutionNotes}`,
       '',
     );
@@ -63,10 +63,10 @@ export function composeResubmittalDossier(
     (c) => c.category === 'NEEDS_PROFESSIONAL',
   );
   const scopeLines: string[] = [
-    `# Design Professional Scope of Work — ${project.permitNumber}`,
+    `# Scope of Work: ${project.permitNumber}`,
     `Project: ${project.address}, ${project.city}`,
     '',
-    '| Item | Assigned Professional | Sheets | Status | Engineering & Code Notes |',
+    '| Item | Assigned Team Member | Sheets | Status | Summary of Work |',
     '| :--- | :--- | :--- | :--- | :--- |',
   ];
   for (const item of professionalItems) {
@@ -76,22 +76,22 @@ export function composeResubmittalDossier(
   }
 
   const reportLines: string[] = [
-    `# PermitFlow Compliance Report — ${project.permitNumber}`,
-    `**Verdict:** ${statusBanner} (${readiness.readinessScore}/100)`,
+    `# PermitFlow Compliance Report: ${project.permitNumber}`,
+    `**Status:** ${statusBanner} (${readiness.readinessScore}/100)`,
     '',
-    '## Active Gate Blockers',
+    '## Items Still Blocking Approval',
     ...(readiness.blockers.length > 0
       ? readiness.blockers.map((b) => `- BLOCKED: ${b}`)
-      : ['- None. All deterministic engineering, sheet, stamp, and item checks passed.']),
+      : ['- None. All math, sheet, stamp, and checklist items passed.']),
     '',
-    '## Statutory Warnings / Preemption Notes',
+    '## California ADU State Notes',
     ...(readiness.warnings.length > 0
       ? readiness.warnings.map((w) => `- NOTE: ${w}`)
       : ['- None.']),
   ];
 
   const adfCommentText = [
-    `PermitFlow Deterministic Audit (${project.permitNumber}): ${statusBanner} — Score ${readiness.readinessScore}/100.`,
+    `PermitFlow Check (${project.permitNumber}): ${statusBanner}, Score ${readiness.readinessScore}/100.`,
     `DFU=${readiness.plumbing.totalDfu}/${readiness.plumbing.drainCapacityDfu} (${readiness.plumbing.utilizationPct}%), Min Corner Step=${readiness.grading.minStepDownInches}", Fire Zone=${readiness.fire.zone}, Blockers=${readiness.blockerCount}.`,
   ].join(' ');
 

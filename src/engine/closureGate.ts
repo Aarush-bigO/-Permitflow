@@ -103,7 +103,7 @@ export function evaluatePermitReadiness(
   const sheetCheck = validateCitedSheets(allCited, project.sheets);
   if (!sheetCheck.valid) {
     blockers.push(
-      `[Citation Guard] Unindexed sheet reference(s) detected: ${sheetCheck.invalidSheets.join(', ')}`,
+      `[Page Check] Unknown plan page number(s): ${sheetCheck.invalidSheets.join(', ')}`,
     );
   }
 
@@ -113,7 +113,7 @@ export function evaluatePermitReadiness(
   );
   if (unresolvedItems.length > 0) {
     blockers.push(
-      `[Corrections Tracker] ${unresolvedItems.length} plan-check correction item(s) still unresolved: ${unresolvedItems
+      `[City Checklist] ${unresolvedItems.length} city review item(s) still open: ${unresolvedItems
         .map((c) => `#${c.itemNumber}`)
         .join(', ')}.`,
     );
@@ -121,7 +121,7 @@ export function evaluatePermitReadiness(
 
   if (!auditCheck.valid) {
     blockers.push(
-      `[SHA-256 Ledger Integrity] Tampering detected in audit chain at sequence #${auditCheck.brokenAtSeq}.`,
+      `[Change History] Unexpected edit detected at entry #${auditCheck.brokenAtSeq}.`,
     );
   }
 

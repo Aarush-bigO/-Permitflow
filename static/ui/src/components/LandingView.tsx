@@ -94,8 +94,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <span className="cb-text-moss">Approved Faster</span>
         </h1>
         <p className="cb-hero-lead">
-          Check plumbing, yard slopes, and fire safety rules before you submit &mdash; so city
-          permit checks pass cleanly inside Jira.
+          Check plumbing, yard slopes, and fire safety rules before you apply so your permit
+          passes inside Jira.
         </p>
 
         <div className="cb-hero-metrics">
@@ -177,8 +177,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
           Hundreds of pages. Checked in seconds.
         </h2>
         <p className="cb-section-lead cb-center">
-          Step through Placentia Permit <strong>{project.permitNumber}</strong> ({project.address})
-          from plan intake to Jira transition approval.
+          Follow Placentia Permit <strong>{project.permitNumber}</strong> ({project.address})
+          from city notes to ready for approval.
         </p>
 
         <article
@@ -192,7 +192,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 600 sq ft ADU + Covered Patio [{project.city} &middot; {project.permitNumber}]
               </h3>
               <p className="cb-meta-sub">
-                Interactive multi-sheet review loop &middot; {project.sheets.length} indexed sheets
+                Interactive 4-step review &middot; {project.sheets.length} plan sheets
               </p>
             </div>
             <div className="cb-loop-stages" role="tablist" aria-label="Plan check workflow stages">
@@ -233,7 +233,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <div className="cb-dashed-intake">
                 <FileText size={26} className="cb-text-moss" aria-hidden="true" />
-                <p className="cb-meta-strong">Builder submittal received &middot; 15 sheets &middot; PDF</p>
+                <p className="cb-meta-strong">Builder plans uploaded &middot; 15 sheets &middot; PDF</p>
                 <p className="cb-meta-sub">
                   2nd-Review-Corrections-1232-Jefferson-St-Placentia.pdf + Binder-1232-N-Jefferson.pdf
                 </p>
@@ -247,13 +247,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <svg
                   viewBox="0 0 420 260"
                   role="img"
-                  aria-label="Deterministic engineering envelope and property setback checks for Placentia J25-434"
+                  aria-label="Property setback, pipe, and yard slope diagram for Placentia J25-434"
                   className="cb-wireframe-svg"
                 >
                   <rect x="10" y="10" width="400" height="240" rx="6" fill="none" stroke="#c6d9c0" strokeWidth="1.2" />
                   <line x1="26" y1="226" x2="340" y2="226" stroke="#c6d9c0" strokeWidth="1" strokeDasharray="3 3" />
                   <text x="180" y="241" fontSize="9.5" textAnchor="middle" fill="#64748b" fontFamily="monospace">
-                    CPC TABLE 702.1 · CRC R401.3 · CRC R302.1 PHYSICS SWEEP
+                    PLUMBING &middot; YARD SLOPE &middot; FIRE CHECK
                   </text>
                   <rect x="44" y="42" width="210" height="150" fill="rgba(45,106,79,0.08)" stroke="#2e6b50" strokeWidth="1.5" />
                   <text x="64" y="88" fontSize="10.5" fontWeight="700" fill="#1c1917">
@@ -263,7 +263,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     Height: 14.5 ft (&le; 16 ft max)
                   </text>
                   <text x="64" y="128" fontSize="9.5" fill="#2e6b50" fontFamily="monospace">
-                    DFU: 22 ex + 12 ADU = 34 DFU
+                    Drain Load: 22 + 12 = 34 units
                   </text>
                   <text x="64" y="146" fontSize="9.5" fill="#dc2626" fontFamily="monospace">
                     SE Corner Drop: -0.6&quot; (&lt; +2.4&quot;)
@@ -280,34 +280,34 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
               <div className="cb-findings-stack">
                 <div className="cb-finding-row cb-finding-fail">
-                  <span className="cb-pin-badge cb-pin-fail">CPC</span>
+                  <span className="cb-pin-badge cb-pin-fail">PIPE</span>
                   <div className="cb-finding-text">
-                    <strong>Drainage Load: 34 / 42 DFU on 3&quot; (1.5% slope)</strong>
-                    <span>Verify 4&quot; ABS lateral &amp; 3/4&quot; water meter margin</span>
+                    <strong>Drain pipe: 34 / 42 units on 3&quot; line</strong>
+                    <span>Confirm 4&quot; drain pipe and 3/4&quot; water meter size</span>
                   </div>
                   <span className="cb-badge cb-badge-coral">Blocked</span>
                 </div>
                 <div className="cb-finding-row cb-finding-fail">
-                  <span className="cb-pin-badge cb-pin-fail">CRC</span>
+                  <span className="cb-pin-badge cb-pin-fail">YARD</span>
                   <div className="cb-finding-text">
-                    <strong>Grading: SE Corner +103.15&apos; vs FFE 103.10&apos;</strong>
-                    <span>CRC R401.3 requires &ge;2% hardscape &amp; &ge;5% landscape fall</span>
+                    <strong>Yard slope: SE corner drains toward home</strong>
+                    <span>Yard must slope away from foundation (2% paved, 5% soil)</span>
                   </div>
                   <span className="cb-badge cb-badge-coral">Blocked</span>
                 </div>
                 <div className="cb-finding-row cb-finding-warn">
                   <span className="cb-pin-badge cb-pin-warn">FIRE</span>
                   <div className="cb-finding-text">
-                    <strong>Patio Eave Projection at 3.5 ft (&lt;5 ft line)</strong>
-                    <span>CRC R302.1 requires 1-hr Type X soffit rating</span>
+                    <strong>Patio roof sits 3.5 ft from property line</strong>
+                    <span>Needs a 1-hour fire-rated ceiling under the patio roof</span>
                   </div>
                   <span className="cb-badge cb-badge-soil">Check</span>
                 </div>
                 <div className="cb-finding-row cb-finding-pass">
-                  <span className="cb-pin-badge cb-pin-pass">GOV</span>
+                  <span className="cb-pin-badge cb-pin-pass">LAW</span>
                   <div className="cb-finding-text">
-                    <strong>Gov. Code &sect;&sect; 66311.5 &amp; 66314 State Floor</strong>
-                    <span>Impact fees EXEMPT (&le;750 sq ft) &middot; 4&apos; setback compliant</span>
+                    <strong>California State ADU Rules</strong>
+                    <span>Impact fees waived (&le;750 sq ft) &middot; 4 ft setbacks OK</span>
                   </div>
                   <span className="cb-badge cb-badge-moss">Pass</span>
                 </div>
@@ -342,7 +342,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     BEDROOM
                   </text>
                   <text x="168" y="154" fontSize="9.5" fontWeight="700" fill="#1c1917">
-                    BATH (12 DFU)
+                    BATH (12 UNITS)
                   </text>
 
                   {/* Patio overhang */}
@@ -390,8 +390,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <div className="cb-finding-row cb-finding-fail">
                   <span className="cb-pin-badge cb-pin-fail">1</span>
                   <div className="cb-finding-text">
-                    <strong>Patio soffit 1-hr rating &amp; lag bolts missing</strong>
-                    <span>CRC R302.1 &middot; ASCE 7-16 &sect;30.11 &middot; Sheets A3, S3</span>
+                    <strong>Patio fire ceiling &amp; bolt details missing</strong>
+                    <span>Fire &amp; Structural rules &middot; Sheets A3, S3</span>
                   </div>
                   <span className="cb-badge cb-badge-coral">Correction</span>
                 </div>
@@ -399,23 +399,23 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <div className="cb-finding-row cb-finding-warn">
                   <span className="cb-pin-badge cb-pin-warn">2</span>
                   <div className="cb-finding-text">
-                    <strong>3&quot; sewer lateral &amp; 5/8&quot; water meter capacity check</strong>
-                    <span>CPC Table 702.1 &middot; Sheet A1 &middot; 34 / 42 DFU (81%)</span>
+                    <strong>3&quot; sewer pipe &amp; 5/8&quot; water meter sizing check</strong>
+                    <span>Sheet A1 &middot; 34 / 42 drain units (81% full)</span>
                   </div>
                   <button
                     type="button"
                     className={`cb-badge ${promotedFlag ? 'cb-badge-coral' : 'cb-badge-soil'}`}
                     onClick={() => setPromotedFlag((p) => !p)}
                   >
-                    {promotedFlag ? 'Flag -> Promoted' : 'Needs Review'}
+                    {promotedFlag ? 'Flagged' : 'Needs Review'}
                   </button>
                 </div>
 
                 <div className="cb-finding-row cb-finding-pass">
                   <span className="cb-pin-badge cb-pin-pass">3</span>
                   <div className="cb-finding-text">
-                    <strong>Detached ADU (&le;750 sq ft) &amp; 4&apos; setback</strong>
-                    <span>Gov. Code &sect;&sect; 66314, 66324 &middot; Impact fees EXEMPT</span>
+                    <strong>Small ADU (&le;750 sq ft) &amp; 4&apos; yard setback</strong>
+                    <span>California ADU Law &middot; Impact fees waived</span>
                   </div>
                   <span className="cb-badge cb-badge-moss">Pass</span>
                 </div>
@@ -423,8 +423,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <div className="cb-finding-row cb-finding-fail">
                   <span className="cb-pin-badge cb-pin-fail">4</span>
                   <div className="cb-finding-text">
-                    <strong>SE corner pad slope (-0.6&quot;) fails min drop</strong>
-                    <span>CRC R401.3 &middot; Sheet A1 &middot; Requires positive drainage</span>
+                    <strong>SE yard slopes toward house (-0.6&quot;)</strong>
+                    <span>Sheet A1 &middot; Needs slope draining away from walls</span>
                   </div>
                   <span className="cb-badge cb-badge-coral">Correction</span>
                 </div>
@@ -436,7 +436,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <div className="cb-loop-panel cb-grid-2">
               <div className="cb-round-card">
                 <div className="cb-step-head cb-mb-3">
-                  <strong className="cb-meta-strong">City of Placentia &mdash; Building Division</strong>
+                  <strong className="cb-meta-strong">City of Placentia Building Division</strong>
                   <span className="cb-badge cb-badge-moss">Round 2</span>
                 </div>
                 <p className="cb-body-muted">
@@ -519,7 +519,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   <>
                     Pipe sizes ({readiness.plumbing.totalDfu}/{readiness.plumbing.drainCapacityDfu}{' '}
                     units), yard slope (+{readiness.grading.minStepDownInches}&quot; drop), and
-                    patio fire protection all pass &mdash; ready to export.
+                    patio fire safety all pass and are ready to share.
                   </>
                 ) : (
                   <>
@@ -556,8 +556,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
       <section className="cb-section cb-section-narrow">
         <h2 className="heading-section cb-center">One Plan Set, Two Timelines</h2>
         <p className="cb-section-lead cb-center">
-          Catch missing notes and math errors before you apply &mdash; instead of waiting months at
-          the city counter.
+          Catch missing notes and math errors before you apply instead of waiting months at city
+          hall.
         </p>
 
         <article className="cb-card cb-timeline-card">
@@ -581,7 +581,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
               <div className="cb-t-node cb-t-pass">All Checks Passed (100/100)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-pass">Smooth Approval (Mo 1–2)</div>
+              <div className="cb-t-node cb-t-pass">Smooth Approval (Mo 1 to 2)</div>
             </div>
           </div>
         </article>
@@ -620,8 +620,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <Cpu size={20} className="cb-text-moss" aria-hidden="true" />
             <h3 className="heading-card">Real Math, Zero Guessing</h3>
             <p className="cb-body-muted">
-              Pipe sizes, yard slopes, and fire spacing are calculated by verified formulas &mdash;
-              never guessed by AI.
+              Pipe sizes, yard slopes, and fire spacing use real building formulas, never AI
+              guesswork.
             </p>
           </article>
           <article className="cb-card">
@@ -636,8 +636,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <Database size={20} className="cb-text-moss" aria-hidden="true" />
             <h3 className="heading-card">100% Inside Atlassian</h3>
             <p className="cb-body-muted">
-              Works seamlessly inside Jira, Confluence, and Rovo &mdash; no external servers or
-              extra AI fees.
+              Runs right inside Jira, Confluence, and Rovo with no external servers or extra AI fees.
             </p>
           </article>
         </div>

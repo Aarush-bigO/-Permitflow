@@ -31,17 +31,17 @@ import { SheetInspectorDialog } from './SheetInspectorDialog';
 
 const CONTRACTOR_PHASES = [
   'Read Plan Set',
-  'Parse Corrections',
-  'CPC & CRC Physics',
-  'Gov. Code Check',
-  'Ready for Review',
+  'List City Items',
+  'Check Math',
+  'Check State Rules',
+  'Ready to Share',
 ];
 
 const CITY_PHASES = [
-  'Sheet Manifest',
-  'Preemption Clock',
-  'Audit Chain',
-  'Workflow Gate',
+  'Check Drawings',
+  'Check 60-Day Clock',
+  'Check Edit History',
+  'Ready to Approve',
 ];
 
 interface ProjectWorkspaceViewProps {
@@ -176,7 +176,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   const subTabs: Array<{ key: ProjectSubTab; label: string }> = [
     { key: 'gate', label: `City Checklist (${project.corrections.length})` },
     { key: 'calculators', label: 'Site & Pipe Calculators' },
-    { key: 'security', label: '15 Plan Sheets & History' },
+    { key: 'security', label: 'Plan Sheets & History' },
     { key: 'dossier', label: 'Final Packet & AI Tools' },
   ];
 
@@ -230,10 +230,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           <div className="cb-badge-row">
             <span className="cb-badge cb-badge-soil">{project.city}, CA</span>
             <span className="cb-badge cb-badge-outline">
-              {perspective === 'city' ? 'City Plan Review' : 'Corrections Analysis'}
+              {perspective === 'city' ? 'City Plan Review' : 'Fix & Verify Mode'}
             </span>
             <span className="cb-badge cb-badge-outline">
-              {data.issueKey ? `Jira ${data.issueKey}` : 'Global Desk Mode'}
+              {data.issueKey ? `Jira ${data.issueKey}` : 'All Projects View'}
             </span>
           </div>
 
@@ -346,7 +346,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         <article className="cb-card cb-stream-card">
           <div className="cb-stream-head">
             <span className="cb-pulse-dot" aria-hidden="true" />
-            <span className="cb-stream-title">Live Forge Activity</span>
+            <span className="cb-stream-title">Live Progress Feed</span>
             <span className="cb-meta-sub cb-ml-auto">{streamItems.length} events</span>
           </div>
           <div className="cb-stream-body">
@@ -387,7 +387,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           />
           <h1 className="heading-display">
             {!readiness.canResubmit
-              ? `Draft response package (${readiness.blockerCount} blockers remaining)`
+              ? `Draft packet (${readiness.blockerCount} items still need fixes)`
               : perspective === 'city'
                 ? 'Plan check review complete'
                 : 'Your response package is ready'}
@@ -403,30 +403,30 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           <span className="cb-pill-divider" aria-hidden="true" />
           <span className="cb-summary-item">
             <Cpu size={15} className="cb-text-moss" aria-hidden="true" />
-            <span className="cb-meta-sub">Open Blockers</span>
+            <span className="cb-meta-sub">Open Items</span>
             <strong>{readiness.blockerCount}</strong>
           </span>
           <span className="cb-pill-divider" aria-hidden="true" />
           <span className="cb-summary-item">
             <CheckCircle2 size={15} className="cb-text-moss" aria-hidden="true" />
-            <span className="cb-meta-sub">Audit Chain</span>
-            <strong>{readiness.auditChainValid ? 'Intact' : 'Broken'}</strong>
+            <span className="cb-meta-sub">Edit History</span>
+            <strong>{readiness.auditChainValid ? 'Verified' : 'Altered'}</strong>
           </span>
           <span className="cb-pill-divider" aria-hidden="true" />
           <span className="cb-summary-item">
             <Clock size={15} className="cb-text-moss" aria-hidden="true" />
             <span className="cb-meta-sub">Jira Issue</span>
-            <strong>{data.issueKey ?? 'Ready to Bind'}</strong>
+            <strong>{data.issueKey ?? 'Not Linked'}</strong>
           </span>
         </div>
 
-        {/* Visual Critical Path Dependency Flowchart (Critique 02 upgrade) */}
+        {/* Visual Dependency Flowchart */}
         <article className="cb-card">
-          <h2 className="heading-card cb-mb-3">Resubmittal Critical Path</h2>
+          <h2 className="heading-card cb-mb-3">Order of Work</h2>
           <CriticalPathSvg readiness={readiness} />
         </article>
 
-        <div className="cb-tabs-bar" role="tablist" aria-label="Resubmittal Dossier Documents">
+        <div className="cb-tabs-bar" role="tablist" aria-label="Final Permit Packet Documents">
           <button
             type="button"
             role="tab"
@@ -455,7 +455,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             className="cb-editorial-tab"
             onClick={() => onSetDossierTab('report')}
           >
-            Corrections Checklist
+            Compliance Report
           </button>
         </div>
 
@@ -469,7 +469,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             {activeDossierText ? (
               <MarkdownProse markdown={activeDossierText} />
             ) : (
-              <p className="cb-body-muted">Generating citation-backed dossier...</p>
+              <p className="cb-body-muted">Building your permit packet...</p>
             )}
           </article>
 
@@ -480,18 +480,18 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 <CheckCircle2 size={15} aria-hidden="true" />
                 <span>
                   {project.corrections.filter((c) => c.status === 'VERIFIED' || c.status === 'CLOSED').length}{' '}
-                  corrections verified
+                  items verified
                 </span>
               </div>
               {readiness.blockerCount > 0 ? (
                 <div className="cb-status-chip cb-chip-coral">
                   <ShieldAlert size={15} aria-hidden="true" />
-                  <span>{readiness.blockerCount} engineering blocker(s)</span>
+                  <span>{readiness.blockerCount} open item(s)</span>
                 </div>
               ) : (
                 <div className="cb-status-chip cb-chip-moss">
                   <ShieldCheck size={15} aria-hidden="true" />
-                  <span>0 blockers &mdash; Jira transition UNLOCKED</span>
+                  <span>0 open items, Jira approval unlocked</span>
                 </div>
               )}
             </div>
@@ -546,7 +546,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               onClick={onApplyFieldPackage}
             >
               <Sparkles size={16} aria-hidden="true" />
-              Apply Verified Field Package (100/100)
+              Apply Verified Fixes (100/100)
             </button>
           )}
           <button
@@ -589,7 +589,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={() => onSeed('blocked')}
           >
-            Reset to Blocked State
+            Reset to Start
           </button>
           <button
             type="button"
@@ -643,23 +643,23 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           />
           <div>
             <h1 className="heading-section">
-              PermitFlow &mdash; {project.permitNumber} ({project.address}, {project.city})
+              {project.permitNumber}: {project.address}, {project.city}
             </h1>
             <p className="cb-meta-sub">
-              {project.aduSummary} &middot; {project.jurisdictionCode}
-              {data.issueKey ? ` · Bound Issue: ${data.issueKey}` : ' · Global Desk Mode'}
+              {project.aduSummary} &middot; City of Placentia
+              {data.issueKey ? ` · Linked to ${data.issueKey}` : ' · Demo Mode'}
             </p>
           </div>
         </div>
         <div className="cb-banner-kpis">
           <div className="cb-mini-kpi">
-            <span className="cb-meta-sub">Gate</span>
+            <span className="cb-meta-sub">Approval Status</span>
             <span
               className={`cb-badge ${
                 readiness.canResubmit ? 'cb-badge-moss' : 'cb-badge-coral'
               }`}
             >
-              {readiness.canResubmit ? 'READY TO RESUBMIT' : 'TRANSITION BLOCKED'}
+              {readiness.canResubmit ? 'READY FOR CITY' : 'NEEDS FIXES'}
             </span>
           </div>
           <div className="cb-mini-kpi">
@@ -667,17 +667,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             <strong>{readiness.readinessScore} / 100</strong>
           </div>
           <div className="cb-mini-kpi">
-            <span className="cb-meta-sub">Drain Load (DFU)</span>
+            <span className="cb-meta-sub">Drain Units</span>
             <strong>
               {readiness.plumbing.totalDfu} / {readiness.plumbing.drainCapacityDfu}
             </strong>
           </div>
           <div className="cb-mini-kpi">
-            <span className="cb-meta-sub">Min Slope Drop</span>
+            <span className="cb-meta-sub">Yard Slope Drop</span>
             <strong>{readiness.grading.minStepDownInches}&quot;</strong>
           </div>
           <div className="cb-mini-kpi">
-            <span className="cb-meta-sub">Open Blockers</span>
+            <span className="cb-meta-sub">Open Items</span>
             <strong>{readiness.blockerCount}</strong>
           </div>
         </div>
@@ -715,13 +715,13 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           <div className="cb-grid-2">
             <article className="cb-card">
               <h2 className="heading-card">
-                Active Workflow Blockers ({readiness.blockers.length})
+                What Still Needs Fixing ({readiness.blockers.length})
               </h2>
               {readiness.blockers.length === 0 ? (
                 <div className="cb-status-chip cb-chip-moss">
                   <CheckCircle2 size={16} aria-hidden="true" />
                   <span>
-                    All checks cleared &mdash; Jira workflow is unlocked for city resubmittal.
+                    All checks pass and Jira is ready for city submission.
                   </span>
                 </div>
               ) : (
@@ -735,15 +735,15 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
 
             <article className="cb-card">
               <h2 className="heading-card">
-                CA ADU State Preemption (Gov. Code &sect;&sect; 66310&ndash;66342)
+                California State ADU Protections
               </h2>
               <ul className="cb-plain-list">
                 <li>
-                  Impact Fee Exemption (&le; 750 sq ft):{' '}
-                  <strong>{readiness.preemption.impactFeeExempt ? 'EXEMPT' : 'Proportional'}</strong>
+                  City Impact Fees (750 sq ft or less):{' '}
+                  <strong>{readiness.preemption.impactFeeExempt ? 'WAIVED' : 'Based on Size'}</strong>
                 </li>
                 <li>
-                  60-Day Approval Clock Remaining:{' '}
+                  Days Left on 60-Day State Clock:{' '}
                   <strong>{readiness.preemption.approvalClockDaysRemaining} days</strong>
                 </li>
                 {readiness.warnings.map((w, i) => (
@@ -756,23 +756,23 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </div>
 
           <article className="cb-card">
-            <h2 className="heading-card cb-mb-3">Parallel Resubmittal Critical Path</h2>
+            <h2 className="heading-card cb-mb-3">Order of Work</h2>
             <CriticalPathSvg readiness={readiness} />
           </article>
 
           <article className="cb-card">
             <h2 className="heading-card">
               {perspective === 'city'
-                ? 'Plan-Checker Verification & Security Guards'
-                : 'Contractor Verification & Security Guards'}
+                ? 'Reviewer Checks & Safety Tests'
+                : 'Fix an Item & Test Safety Rules'}
             </h2>
             <p className="cb-meta-sub cb-mb-3">
-              Verify items against the 15-sheet manifest, test presets, or trigger guard drills.
+              Update any item using real drawing pages, or test safety protections below.
             </p>
             <div className="cb-form-grid">
               <div className="cb-field">
                 <label htmlFor="edit-item-select" className="cb-label">
-                  Correction Item #
+                  City Item #
                 </label>
                 <select
                   id="edit-item-select"
@@ -782,14 +782,14 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 >
                   {project.corrections.map((c) => (
                     <option key={c.itemNumber} value={c.itemNumber}>
-                      #{c.itemNumber} &mdash; {c.title}
+                      #{c.itemNumber}: {c.title}
                     </option>
                   ))}
                 </select>
               </div>
               <div className="cb-field">
                 <label htmlFor="edit-cited-sheets" className="cb-label">
-                  Cited Plan Sheets (15-sheet manifest only)
+                  Matching Drawing Pages (from 15-page set)
                 </label>
                 <input
                   id="edit-cited-sheets"
@@ -808,7 +808,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   onSelectEditItem('4');
                   onChangeEditSheets('A1,A2');
                   onChangeEditNotes(
-                    'Existing 4" ABS lateral (22 + 12 = 34 DFU vs 216 max per CPC Table 702.1) & 3/4" Cu tee @ north hose bib (~30 GPM meter).',
+                    'Verified 4" ABS drain line (34 of 216 units) & 3/4" copper water tee (~30 GPM meter).',
                   );
                 }}
               >
@@ -821,7 +821,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   onSelectEditItem('11');
                   onChangeEditSheets('A1,A1.1');
                   onChangeEditNotes(
-                    'FF=103.10\'; corners NE=102.60\', NW=102.60\', SE=102.50\', SW=102.30\'; slopes >=5% landscape / >=2% concrete draining SW to alley.',
+                    'Floor=103.10\'; corners NE=102.60\', NW=102.60\', SE=102.50\', SW=102.30\'; slopes >=5% soil / >=2% concrete draining SW to alley.',
                   );
                 }}
               >
@@ -830,14 +830,12 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             </div>
             {selectedCorrection && (
               <p className="cb-meta-sub cb-mt-2">
-                <strong>Municipal Notice:</strong> {selectedCorrection.originalWording}
+                <strong>City Note:</strong> {selectedCorrection.originalWording}
               </p>
             )}
             <div className="cb-field cb-mt-2">
               <label htmlFor="edit-resolution-notes" className="cb-label">
-                {perspective === 'city'
-                  ? 'Plan-Checker / Reviewer Determination Notes'
-                  : 'Contractor / Engineer Resolution Notes'}
+                {perspective === 'city' ? 'City Reviewer Notes' : 'What Was Fixed'}
               </label>
               <textarea
                 id="edit-resolution-notes"
@@ -868,7 +866,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 }
               >
                 <ShieldAlert size={14} aria-hidden="true" />
-                Test AI Security Shield
+                Test Bad Input Block
               </button>
               <button
                 type="button"
@@ -876,7 +874,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 disabled={busy}
                 onClick={() => onSaveCorrection(editNotes, ['Z99'])}
               >
-                Test Fake Sheet Blocker (Z99)
+                Test Fake Page Block (Z99)
               </button>
               <button
                 type="button"
@@ -893,7 +891,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
 
           <article className="cb-card">
             <h2 className="heading-card">
-              Placentia 2nd-Review Corrections Tracker (click any sheet to inspect markups)
+              City Review Items (click any page to view markups)
             </h2>
             <div className="cb-table-wrap">
               <table className="cb-table">
@@ -964,7 +962,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           <article className="cb-card">
             <div className="cb-icon-title">
               <Hammer size={18} className="cb-text-moss" aria-hidden="true" />
-              <h2 className="heading-card">Plumbing Lateral &amp; Meter Capacity (CPC 702.1)</h2>
+              <h2 className="heading-card">Plumbing Drain &amp; Water Meter Check</h2>
             </div>
             <div className="cb-form-grid">
               <div className="cb-field">
@@ -977,9 +975,9 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   value={drainSize}
                   onChange={(e) => onChangeDrainSize(Number(e.target.value) as 3 | 4 | 6)}
                 >
-                  <option value={3}>3&quot; (max 42 DFU)</option>
-                  <option value={4}>4&quot; (max 216 DFU)</option>
-                  <option value={6}>6&quot; (max 620 DFU)</option>
+                  <option value={3}>3&quot; (max 42 units)</option>
+                  <option value={4}>4&quot; (max 216 units)</option>
+                  <option value={6}>6&quot; (max 620 units)</option>
                 </select>
               </div>
               <div className="cb-field">
@@ -1002,7 +1000,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-drain-slope" className="cb-label">
-                  Sewer Lateral Slope (CPC &sect;718.1)
+                  Drain Pipe Slope
                 </label>
                 <select
                   id="calc-drain-slope"
@@ -1011,13 +1009,13 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   onChange={(e) => onChangeDrainSlope(Number(e.target.value))}
                 >
                   <option value={1.5}>1.5% (Under 2.0% min)</option>
-                  <option value={2.0}>2.0% (1/4 in/ft min)</option>
+                  <option value={2.0}>2.0% (Standard min slope)</option>
                   <option value={2.5}>2.5% (Above min)</option>
                 </select>
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-existing-dfu" className="cb-label">
-                  Existing House DFU
+                  Main House Drain Units
                 </label>
                 <input
                   id="calc-existing-dfu"
@@ -1031,7 +1029,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-wc-count" className="cb-label">
-                  ADU Toilets (4 DFU each)
+                  ADU Toilets (4 units each)
                 </label>
                 <input
                   id="calc-wc-count"
@@ -1046,13 +1044,13 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             </div>
             <div className="cb-calc-result">
               <strong>Result:</strong> {readiness.plumbing.totalDfu} /{' '}
-              {readiness.plumbing.drainCapacityDfu} DFU ({readiness.plumbing.utilizationPct}%) &mdash;{' '}
+              {readiness.plumbing.drainCapacityDfu} units ({readiness.plumbing.utilizationPct}% used),{' '}
               <span className={readiness.plumbing.passed ? 'cb-text-moss' : 'cb-text-coral'}>
                 {readiness.plumbing.passed
                   ? 'PASS'
                   : readiness.plumbing.totalDfu > readiness.plumbing.drainCapacityDfu
                     ? 'OVER CAPACITY'
-                    : 'CODE DEFECT (SEE FINDINGS)'}
+                    : 'NEEDS A FIX (SEE NOTES BELOW)'}
               </span>
             </div>
             {failingPlumbingFindings.length > 0 && (
@@ -1067,11 +1065,11 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </article>
 
           <article className="cb-card">
-            <h2 className="heading-card">Site Grading &amp; Fire Separation (CRC R401.3 / R302.1)</h2>
+            <h2 className="heading-card">Yard Drainage Slope &amp; Patio Fire Safety</h2>
             <div className="cb-form-grid">
               <div className="cb-field">
                 <label htmlFor="calc-ffe" className="cb-label">
-                  Finished Floor (FFE ft, target 103.1)
+                  House Floor Height (ft, target 103.1)
                 </label>
                 <input
                   id="calc-ffe"
@@ -1086,7 +1084,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-ne" className="cb-label">
-                  NE Grade (ft, target 102.6)
+                  NE Yard Height (ft, target 102.6)
                 </label>
                 <input
                   id="calc-ne"
@@ -1101,7 +1099,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-nw" className="cb-label">
-                  NW Grade (ft, target 102.6)
+                  NW Yard Height (ft, target 102.6)
                 </label>
                 <input
                   id="calc-nw"
@@ -1116,7 +1114,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-se" className="cb-label">
-                  SE Grade (ft, target 102.5)
+                  SE Yard Height (ft, target 102.5)
                 </label>
                 <input
                   id="calc-se"
@@ -1131,7 +1129,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-sw" className="cb-label">
-                  SW Grade (ft, target 102.3)
+                  SW Yard Height (ft, target 102.3)
                 </label>
                 <input
                   id="calc-sw"
@@ -1146,7 +1144,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-patio" className="cb-label">
-                  Patio Edge to Prop. Line (ft)
+                  Patio Edge to Property Line (ft)
                 </label>
                 <input
                   id="calc-patio"
@@ -1209,10 +1207,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             </article>
 
             <article className="cb-card">
-              <h2 className="heading-card">Live Jira Sync &amp; Team Feed</h2>
+              <h2 className="heading-card">Live Jira Updates</h2>
               <p className="cb-body-muted">{data.teamworkGraph.note}</p>
               <p className="cb-meta-sub cb-mt-1">
-                Live channel active &middot; Auto-updates across connected Jira panels
+                Live sync active &middot; Updates automatically across connected Jira views
               </p>
               {realtimeEvents.length > 0 && (
                 <ul className="cb-plain-list cb-mt-2">
@@ -1229,8 +1227,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           <article className="cb-card">
             <div className="cb-stream-head cb-no-border">
               <h2 className="heading-card">
-                Tamper-Proof Change History ({project.auditChain.length} Entries &middot;{' '}
-                {readiness.auditChainValid ? 'VERIFIED' : 'TAMPERED'})
+                Protected Change History ({project.auditChain.length} Entries &middot;{' '}
+                {readiness.auditChainValid ? 'Verified' : 'Altered'})
               </h2>
               <button
                 type="button"
@@ -1238,17 +1236,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 disabled={busy}
                 onClick={onTamperDrill}
               >
-                Test Tamper Detection
+                Test Change Protection
               </button>
             </div>
             <div className="cb-table-wrap">
               <table className="cb-table">
                 <thead>
                   <tr>
-                    <th scope="col">Seq</th>
-                    <th scope="col">Actor &amp; Action</th>
-                    <th scope="col">Detail</th>
-                    <th scope="col">SHA-256 Hash</th>
+                    <th scope="col">Step</th>
+                    <th scope="col">Person &amp; Action</th>
+                    <th scope="col">What Changed</th>
+                    <th scope="col">Security Seal</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1288,17 +1286,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </button>
             </div>
             <div className="cb-mcp-box">
-              <h3 className="heading-card">Connect AI Assistants in Atlassian Cloud</h3>
+              <h3 className="heading-card">Connect Rovo &amp; AI Assistants</h3>
               <ol className="cb-plain-list">
                 <li>
-                  Open <strong>Atlassian Administration &rarr; Apps &rarr; Sites &rarr; your-site &rarr; Connected apps</strong>.
+                  Open <strong>Atlassian Admin &rarr; Apps &rarr; Sites &rarr; your site &rarr; Connected apps</strong>.
                 </li>
                 <li>
-                  Select <strong>PermitFlow</strong> and click{' '}
-                  <strong>Enable tools / Expose tools to MCP-compatible apps</strong>.
+                  Pick <strong>PermitFlow</strong> and turn on{' '}
+                  <strong>Expose tools to AI assistants</strong>.
                 </li>
                 <li>
-                  MCP Endpoint: <code>https://mcp.atlassian.com/forge/{appUuid}</code>
+                  Tool Link: <code>https://mcp.atlassian.com/forge/{appUuid}</code>
                 </li>
               </ol>
             </div>
@@ -1323,7 +1321,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   className="cb-editorial-tab"
                   onClick={() => onSetDossierTab('scope')}
                 >
-                  Professional Scope
+                  Scope of Work
                 </button>
                 <button
                   type="button"

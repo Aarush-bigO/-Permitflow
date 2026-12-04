@@ -86,7 +86,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
               </div>
               <div>
                 <h1 id="sheet-inspector-title" className="heading-card">
-                  Sheet {sheet.sheetId} &mdash; {sheet.title}
+                  Sheet {sheet.sheetId}: {sheet.title}
                 </h1>
                 <p className="cb-meta-sub">
                   Page {sheet.pageNumber} of {allSheets.length} &middot; Discipline:{' '}
@@ -110,7 +110,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
           {/* Architectural Drawing Wireframe Schematic Preview */}
           <div className="cb-sheet-schematic">
             <div className="cb-sheet-wireframe-header">
-              <span className="cb-badge cb-badge-moss">VERIFIED MANIFEST SHEET</span>
+              <span className="cb-badge cb-badge-moss">VERIFIED DRAWING PAGE</span>
               <span className="cb-meta-sub">1232 N Jefferson St, Placentia &middot; J25-434</span>
             </div>
             <svg
@@ -139,7 +139,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
                 600 SQ FT DETACHED ADU
               </text>
               <text x="64" y="78" fontSize="9" fill="#5c6676" fontFamily="monospace">
-                FFE = 103.10&apos; · 4&quot; ABS LATERAL (34 DFU)
+                FLOOR 103.10&apos; &middot; 4&quot; DRAIN PIPE (34 UNITS)
               </text>
               <text x="292" y="103" fontSize="9" fontWeight="700" fill="#8b6914" fontFamily="sans-serif">
                 6&apos;x4&apos; PATIO
@@ -187,8 +187,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
             </div>
             {linkedCorrections.length === 0 ? (
               <p className="cb-body-muted">
-                Supporting discipline reference sheet indexed in the verified 15-sheet manifest
-                (zero active redline exceptions on this sheet).
+                Reference sheet in your 15-page plan set with no open city comments on this page.
               </p>
             ) : (
               <ul className="cb-plain-list">
@@ -197,7 +196,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
                     <strong>
                       #{c.itemNumber} ({c.status}):
                     </strong>{' '}
-                    {c.title} &mdash; {c.resolutionNotes}
+                    {c.title}: {c.resolutionNotes}
                   </li>
                 ))}
               </ul>
@@ -211,7 +210,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
               disabled={curIdx <= 0}
               onClick={() => curIdx > 0 && onSelectSheet(allSheets[curIdx - 1].sheetId)}
             >
-              &larr; Prev Sheet ({curIdx > 0 ? allSheets[curIdx - 1].sheetId : '—'})
+              &larr; Prev Sheet{curIdx > 0 ? ` (${allSheets[curIdx - 1].sheetId})` : ''}
             </button>
             <button
               type="button"
@@ -223,11 +222,11 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
                 onSelectSheet(allSheets[curIdx + 1].sheetId)
               }
             >
-              Next Sheet (
+              Next Sheet
               {curIdx >= 0 && curIdx < allSheets.length - 1
-                ? allSheets[curIdx + 1].sheetId
-                : '—'}
-              ) &rarr;
+                ? ` (${allSheets[curIdx + 1].sheetId})`
+                : ''}{' '}
+              &rarr;
             </button>
           </div>
         </div>

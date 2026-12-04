@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -30,6 +30,13 @@ interface LandingViewProps {
   onOpenShowcaseResults: () => void;
 }
 
+const LOOP_STAGES = [
+  { id: 0, label: '1. Reading sheets' },
+  { id: 1, label: '2. Checking code' },
+  { id: 2, label: '3. Drafting findings' },
+  { id: 3, label: '4. Jira & Round 2' },
+] as const;
+
 export const LandingView: React.FC<LandingViewProps> = ({
   data,
   onEnterWorkspace,
@@ -37,29 +44,62 @@ export const LandingView: React.FC<LandingViewProps> = ({
   onOpenShowcaseResults,
 }) => {
   const { project, readiness } = data;
+  const [loopStage, setLoopStage] = useState<number>(2);
+  const [manualOverride, setManualOverride] = useState(false);
+  const [promotedFlag, setPromotedFlag] = useState(true);
+  const scrubRef = useRef<HTMLElement | null>(null);
+
+  // Scroll-linked subtle progress indicator matching CrossBeam marketing-progress behavior
+  useEffect(() => {
+    const el = scrubRef.current;
+    if (!el || manualOverride) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let rafId: number | null = null;
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const progress = Math.max(0, Math.min(1, (vh * 0.72 - rect.top) / (vh * 0.95)));
+        el.style.setProperty('--marketing-progress', progress.toFixed(4));
+        const nextStage = progress < 0.25 ? 0 : progress < 0.5 ? 1 : progress < 0.78 ? 2 : 3;
+        setLoopStage(nextStage);
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [manualOverride]);
+
+  const selectStage = (idx: number) => {
+    setManualOverride(true);
+    setLoopStage(idx);
+  };
 
   return (
     <div className="cb-landing">
-      {/* Hero — faithful to CrossBeam Feb 2026 Magic Dirt layout */}
+      {/* Hero — faithful to CrossBeam live site & Feb 2026 layout */}
       <section className="cb-hero animate-fade-up">
         <p className="cb-eyebrow">
           AI-Powered ADU Permit Review &amp; Jira Compliance Gate
         </p>
         <h1 className="heading-display cb-hero-title">
-          AI Agent Architecture for
-          <br />
-          ADU Permit Review
+          AI Agent Architecture for{' '}
+          <span className="cb-text-moss">ADU Permit</span> Review
         </h1>
         <p className="cb-hero-lead">
-          A builder friend got a 10-item 2nd-review corrections letter from the City
-          of Placentia. His engineer took days to parse it. PermitFlow checks
-          hydraulics, grading, fire separation, and state law directly inside Jira
-          &amp; Rovo MCP.
+          A builder received a 10-item 2nd-review corrections letter from the City of
+          Placentia. His engineer took days to parse it. PermitFlow checks hydraulics,
+          grading, fire separation, and state preemption directly inside Jira &amp; Rovo MCP.
         </p>
         <p className="cb-hero-sub">
-          Skills-first design. Deterministic TypeScript physics. Full 15-sheet
-          traceability &amp; SHA-256 tamper-proof audit trail running natively on
-          Atlassian Forge.
+          Move your pointer anywhere across the survey canvas to inspect live contour elevation,
+          or launch the interactive Placentia plan-check workspace below.
         </p>
 
         <div className="cb-hero-metrics">
@@ -83,20 +123,20 @@ export const LandingView: React.FC<LandingViewProps> = ({
         <div className="cb-cta-row">
           <button
             type="button"
-            className="cb-btn cb-btn-primary cb-btn-lg"
+            className="cb-btn cb-btn-primary cb-btn-ledge cb-btn-lg"
             onClick={onEnterWorkspace}
           >
             <Play size={16} aria-hidden="true" />
             Try It Live
           </button>
-          <a href="#demo" className="cb-btn cb-btn-outline cb-btn-lg">
-            See Demo Flow
+          <a href="#loop-showcase" className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg">
+            See Demo Loop
           </a>
           <a
             href="https://github.com/Aarush-bigO/-Permitflow"
             target="_blank"
             rel="noopener noreferrer"
-            className="cb-btn cb-btn-outline cb-btn-lg"
+            className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg"
           >
             <GitBranch size={16} aria-hidden="true" />
             View Source
@@ -116,16 +156,234 @@ export const LandingView: React.FC<LandingViewProps> = ({
         />
       </section>
 
-      {/* Interactive Live Scenario Theatre */}
-      <section id="demo" className="cb-section cb-section-narrow animate-fade-up stagger-2">
-        <h2 className="heading-section cb-center">See it in action</h2>
+      {/* CrossBeam Live Signature: Hundreds of Pages Interactive Plan-Check Loop */}
+      <section
+        id="loop-showcase"
+        ref={scrubRef}
+        className="cb-section cb-section-narrow animate-fade-up stagger-2"
+      >
+        <h2 className="heading-section cb-center">
+          Hundreds of pages. Months of work. Checked in seconds.
+        </h2>
         <p className="cb-section-lead cb-center">
-          Live permit desk for <strong>{project.permitNumber}</strong> ({project.address},{' '}
-          {project.city}) &mdash; 10 correction items checked against{' '}
-          {project.jurisdictionCode}, CPC Table 702.1, CRC R401.3 &amp; R302.1, and
-          California Gov. Code &sect;&sect; 66310&ndash;66342.
+          Step through Placentia Permit <strong>{project.permitNumber}</strong> ({project.address})
+          from plan ingestion and CAD wireframe verification to deterministic Jira workflow gating.
         </p>
 
+        <article className="cb-card cb-loop-card">
+          <div className="cb-loop-header">
+            <div>
+              <h3 className="heading-card">
+                600 sq ft ADU + Covered Patio [{project.city} &middot; {project.permitNumber}]
+              </h3>
+              <p className="cb-meta-sub">
+                Interactive multi-sheet review loop &middot; {project.sheets.length} indexed sheets
+              </p>
+            </div>
+            <div className="cb-loop-stages" role="tablist" aria-label="Plan check workflow stages">
+              {LOOP_STAGES.map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={loopStage === st.id}
+                  className={`cb-stage-pill ${loopStage === st.id ? 'active' : ''}`}
+                  onClick={() => selectStage(st.id)}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {loopStage === 0 && (
+            <div className="cb-loop-panel">
+              <div className="cb-sheet-tabs-row">
+                <span className="cb-badge cb-badge-moss">A1 Site Plan</span>
+                <span className="cb-badge cb-badge-outline">A2 Floor Plan</span>
+                <span className="cb-badge cb-badge-outline">A3 Elevations</span>
+                <span className="cb-badge cb-badge-outline">S1 Framing</span>
+                <span className="cb-meta-sub cb-ml-auto">Sheet 4 of 15</span>
+              </div>
+              <div className="cb-dashed-intake">
+                <FileText size={26} className="cb-text-moss" aria-hidden="true" />
+                <p className="cb-meta-strong">Builder submittal received &middot; 15 sheets &middot; PDF</p>
+                <p className="cb-meta-sub">
+                  2nd-Review-Corrections-1232-Jefferson-St-Placentia.pdf + Binder-1232-N-Jefferson.pdf
+                </p>
+              </div>
+            </div>
+          )}
+
+          {(loopStage === 1 || loopStage === 2) && (
+            <div className="cb-loop-panel cb-loop-grid">
+              {/* Architectural CAD Wireframe SVG */}
+              <div className="cb-wireframe-box">
+                <svg
+                  viewBox="0 0 420 260"
+                  role="img"
+                  aria-label="Architectural site and ADU wireframe for Placentia J25-434"
+                  className="cb-wireframe-svg"
+                >
+                  <rect x="10" y="10" width="400" height="240" rx="6" fill="none" stroke="#c6d9c0" strokeWidth="1.2" />
+                  <line x1="26" y1="226" x2="340" y2="226" stroke="#c6d9c0" strokeWidth="1" strokeDasharray="3 3" />
+                  <text x="180" y="241" fontSize="9.5" textAnchor="middle" fill="#64748b" fontFamily="monospace">
+                    42&apos;-0&quot; OVERALL PARCEL REAR YARD (4&apos; MIN SETBACK)
+                  </text>
+
+                  {/* ADU Main Floorplan */}
+                  <rect x="44" y="42" width="210" height="150" fill="rgba(45,106,79,0.05)" stroke="#1c1917" strokeOpacity="0.6" strokeWidth="1.5" />
+                  <line x1="146" y1="42" x2="146" y2="192" stroke="#1c1917" strokeOpacity="0.32" strokeWidth="1.2" />
+                  <line x1="146" y1="115" x2="254" y2="115" stroke="#1c1917" strokeOpacity="0.32" strokeWidth="1.2" />
+                  <text x="64" y="88" fontSize="10" fontWeight="700" fill="#1c1917">
+                    LIVING / KITCHEN
+                  </text>
+                  <text x="166" y="82" fontSize="9.5" fontWeight="700" fill="#1c1917">
+                    BEDROOM
+                  </text>
+                  <text x="168" y="154" fontSize="9.5" fontWeight="700" fill="#1c1917">
+                    BATH (12 DFU)
+                  </text>
+
+                  {/* Patio overhang */}
+                  <rect x="254" y="64" width="66" height="92" fill="rgba(242,139,110,0.12)" stroke="#dc2626" strokeWidth="1.4" strokeDasharray="4 2" />
+                  <text x="287" y="105" textAnchor="middle" fontSize="9" fontWeight="700" fill="#991b1b">
+                    6&apos;x4&apos; PATIO
+                  </text>
+                  <text x="287" y="118" textAnchor="middle" fontSize="8" fill="#991b1b">
+                    &lt;5&apos; prop line
+                  </text>
+
+                  {/* Interactive Pins */}
+                  <g transform="translate(290, 74)">
+                    <circle cx="0" cy="0" r="10" fill="#dc2626" />
+                    <text x="0" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffffff">
+                      1
+                    </text>
+                  </g>
+                  <g transform="translate(198, 172)">
+                    <circle cx="0" cy="0" r="10" fill={promotedFlag ? '#dc2626' : '#d97706'} />
+                    <text x="0" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffffff">
+                      2
+                    </text>
+                  </g>
+                  <g transform="translate(36, 56)">
+                    <circle cx="0" cy="0" r="10" fill="#2d6a4f" />
+                    <text x="0" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffffff">
+                      3
+                    </text>
+                  </g>
+
+                  {/* Title block */}
+                  <rect x="330" y="190" width="72" height="52" fill="#f8f5ef" stroke="#8b6914" strokeWidth="1" />
+                  <text x="366" y="212" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1c1917" fontFamily="monospace">
+                    A-1 / A-3
+                  </text>
+                  <text x="366" y="229" textAnchor="middle" fontSize="8" fill="#5c6676">
+                    REV 1
+                  </text>
+                </svg>
+              </div>
+
+              {/* Color-coded Fail / Flag / Pass findings */}
+              <div className="cb-findings-stack">
+                <div className="cb-finding-row cb-finding-fail">
+                  <span className="cb-pin-badge cb-pin-fail">1</span>
+                  <div className="cb-finding-text">
+                    <strong>Patio soffit 1-hr rating &amp; lag bolts missing</strong>
+                    <span>CRC R302.1 &middot; ASCE 7-16 &sect;30.11 &middot; Sheets A3, S3</span>
+                  </div>
+                  <span className="cb-badge cb-badge-coral">Correction</span>
+                </div>
+
+                <div className="cb-finding-row cb-finding-warn">
+                  <span className="cb-pin-badge cb-pin-warn">2</span>
+                  <div className="cb-finding-text">
+                    <strong>3&quot; sewer lateral &amp; 5/8&quot; water meter capacity check</strong>
+                    <span>CPC Table 702.1 &middot; Sheet A1 &middot; 34 / 42 DFU (81%)</span>
+                  </div>
+                  <button
+                    type="button"
+                    className={`cb-badge ${promotedFlag ? 'cb-badge-coral' : 'cb-badge-soil'}`}
+                    onClick={() => setPromotedFlag((p) => !p)}
+                  >
+                    {promotedFlag ? 'Flag -> Promoted' : 'Needs Review'}
+                  </button>
+                </div>
+
+                <div className="cb-finding-row cb-finding-pass">
+                  <span className="cb-pin-badge cb-pin-pass">3</span>
+                  <div className="cb-finding-text">
+                    <strong>Detached ADU (&le;750 sq ft) &amp; 4&apos; setback</strong>
+                    <span>Gov. Code &sect;&sect; 66314, 66324 &middot; Impact fees EXEMPT</span>
+                  </div>
+                  <span className="cb-badge cb-badge-moss">Pass</span>
+                </div>
+
+                <div className="cb-finding-row cb-finding-fail">
+                  <span className="cb-pin-badge cb-pin-fail">4</span>
+                  <div className="cb-finding-text">
+                    <strong>SE corner pad slope (-0.6&quot;) fails min drop</strong>
+                    <span>CRC R401.3 &middot; Sheet A1 &middot; Requires positive drainage</span>
+                  </div>
+                  <span className="cb-badge cb-badge-coral">Correction</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {loopStage === 3 && (
+            <div className="cb-loop-panel cb-grid-2">
+              <div className="cb-round-card">
+                <div className="cb-step-head cb-mb-3">
+                  <strong className="cb-meta-strong">City of Placentia &mdash; Building Division</strong>
+                  <span className="cb-badge cb-badge-moss">Round 2</span>
+                </div>
+                <p className="cb-body-muted">
+                  Resubmittal dossier verified with <code>100/100</code> readiness and zero open
+                  blockers. Jira workflow validator transitions issue to{' '}
+                  <strong>Ready for Resubmittal</strong>.
+                </p>
+                <div className="cb-status-chip cb-chip-moss cb-mt-2">
+                  <CheckCircle2 size={15} aria-hidden="true" />
+                  <span>Approved to Export on Confluence &middot; SHA-256 Chain Intact</span>
+                </div>
+              </div>
+
+              <div className="cb-round-card">
+                <div className="cb-step-head cb-mb-3">
+                  <strong className="cb-meta-strong">PermitFlow Corrections Analysis</strong>
+                  <span className="cb-badge cb-badge-outline">Between rounds</span>
+                </div>
+                <ul className="cb-plain-list">
+                  <li>
+                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> 4&quot; ABS
+                    lateral &amp; 3/4&quot; Cu POC justified on <strong>Sheet A1</strong>
+                  </li>
+                  <li>
+                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> 5/8&quot;
+                    Type X soffit detail scheduled on <strong>Sheet A3</strong>
+                  </li>
+                  <li>
+                    <CheckCircle2 size={13} className="cb-text-moss" aria-hidden="true" /> 6&apos;x4&apos;
+                    patio framing &amp; C&amp;C wind calcs on <strong>Sheets S1 / S3</strong>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          <div className="cb-loop-footer">
+            <span>
+              15 sheets indexed &middot; 10 items tracked &middot; Zero-hallucination sheet gate
+              enforced
+            </span>
+          </div>
+        </article>
+      </section>
+
+      {/* Interactive Live Scenario Theatre */}
+      <section id="demo" className="cb-section cb-section-narrow">
         <div className="cb-card cb-theatre-card">
           <div className="cb-theatre-grid">
             <div className="cb-theatre-visual">
@@ -153,19 +411,19 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     : `${readiness.blockerCount} OPEN BLOCKERS (${readiness.readinessScore}/100)`}
                 </span>
               </div>
-              <h3 className="heading-card">
-                Placentia 2nd-Review Interactive Gate
-              </h3>
+              <h2 className="heading-card">
+                Placentia 2nd-Review Interactive Workspace
+              </h2>
               <p className="cb-body-muted">
                 Inspect failing 3&quot; sewer DFU utilization ({readiness.plumbing.totalDfu}/
                 {readiness.plumbing.drainCapacityDfu} DFU), negative drainage slope (
-                {readiness.grading.minStepDownInches}&quot;), and unrated patio soffit, then apply
-                Cameron&apos;s verified field package or test Jira workflow gating live.
+                {readiness.grading.minStepDownInches}&quot;), and unrated patio soffit, click any
+                cited sheet chip to inspect its markups, or publish to Confluence.
               </p>
               <div className="cb-theatre-actions">
                 <button
                   type="button"
-                  className="cb-btn cb-btn-primary"
+                  className="cb-btn cb-btn-primary cb-btn-ledge"
                   onClick={onRunLiveDemo}
                 >
                   <Play size={14} aria-hidden="true" />
@@ -173,7 +431,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  className="cb-btn cb-btn-outline"
+                  className="cb-btn cb-btn-outline cb-btn-squeeze"
                   onClick={onOpenShowcaseResults}
                 >
                   <Eye size={14} aria-hidden="true" />
@@ -183,18 +441,41 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="cb-pill-strip">
-          <span className="cb-chip">
-            <Clock size={12} aria-hidden="true" /> Gate Check: &lt; 10ms deterministic
-          </span>
-          <span className="cb-chip">
-            <Cpu size={12} aria-hidden="true" /> Engine: Pure TypeScript + Rovo MCP
-          </span>
-          <span className="cb-chip">
-            <DollarSign size={12} aria-hidden="true" /> LLM API Fee: $0 (Runs on Atlassian)
-          </span>
-        </div>
+      {/* One Plan Set, Two Timelines Visual Comparison */}
+      <section className="cb-section cb-section-narrow">
+        <h2 className="heading-section cb-center">One Plan Set, Two Timelines</h2>
+        <p className="cb-section-lead cb-center">
+          Most permit delays aren&apos;t construction time &mdash; they&apos;re avoidable
+          correction rounds caused by missing sheet cross-references and unverified physics.
+        </p>
+
+        <article className="cb-card cb-timeline-card">
+          <div className="cb-timeline-track">
+            <div className="cb-track-label cb-text-coral">AT THE COUNTER TODAY</div>
+            <div className="cb-track-nodes">
+              <div className="cb-t-node cb-t-fail">1st Submittal (Week 1)</div>
+              <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
+              <div className="cb-t-node cb-t-fail">Redlined Round 2 (Mo 3)</div>
+              <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
+              <div className="cb-t-node cb-t-fail">Missing Stamp / Slope (Mo 5)</div>
+              <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
+              <div className="cb-t-node cb-t-fail">Approved ~ Month 6</div>
+            </div>
+          </div>
+
+          <div className="cb-timeline-track cb-mt-3">
+            <div className="cb-track-label cb-text-moss">WITH PERMITFLOW PRE-CHECK</div>
+            <div className="cb-track-nodes">
+              <div className="cb-t-node cb-t-pass">Physics &amp; Skill Check (&lt;1s)</div>
+              <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
+              <div className="cb-t-node cb-t-pass">Jira Gate Verified (100/100)</div>
+              <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
+              <div className="cb-t-node cb-t-pass">Clean Submittal (Mo 1–2)</div>
+            </div>
+          </div>
+        </article>
       </section>
 
       {/* The Pipeline — Anatomy of a Corrections Flow */}
@@ -220,8 +501,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   Indexes every architectural &amp; structural sheet (<code>CS</code>,{' '}
                   <code>A1</code>&ndash;<code>A3</code>, <code>SN1</code>&ndash;<code>S3</code>,{' '}
                   <code>T-1</code>&ndash;<code>T-3</code>) in <code>@forge/sql</code>. No response
-                  can cite a sheet ID outside the verified manifest, eliminating hallucinated sheet
-                  citations.
+                  can cite a sheet ID outside the verified manifest.
                 </p>
               </div>
             </div>
@@ -306,9 +586,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </div>
             <p className="cb-body-muted">
               Cameron receives a 10-item 2nd-review corrections letter from the City of Placentia.
-              Each item cites specific CPC, CRC, and local ordinance provisions. PermitFlow spawns
-              discipline Jira tasks, validates verified site measurements with sheet citations, and
-              drafts an inspection-ready resubmittal packet.
+              PermitFlow spawns discipline Jira tasks, validates verified site measurements with
+              sheet citations, and drafts an inspection-ready resubmittal packet.
             </p>
           </article>
           <article className="cb-card cb-border-soil">
@@ -317,16 +596,15 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <h3 className="heading-card">The City Plan Checker</h3>
             </div>
             <p className="cb-body-muted">
-              Understaffed municipal building departments spend weeks bouncing incomplete second
-              submittals back and forth. PermitFlow&apos;s Jira workflow validator and deterministic
-              pre-screen verify every DFU sum, grading slope, fire soffit rating, and SHA-256 audit
-              event before resubmittal reaches city staff.
+              Understaffed building departments use the exact same deterministic validator and
+              state-preemption engine to verify DFU sums, drainage slopes, fire soffit details, and
+              SHA-256 audit chains before approving resubmittal.
             </p>
           </article>
         </div>
       </section>
 
-      {/* Skills Architecture */}
+      {/* Skills Architecture & Guards */}
       <section className="cb-section">
         <h2 className="heading-section">41 Files, Not One Prompt</h2>
         <p className="cb-section-lead">
@@ -364,66 +642,23 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <pre className="cb-tree-pre">{`skills/permit-code-auditor/
 ├── SKILL.md            ← Decision tree router
 └── references/
-    ├── california/
-    │   ├── unit-types-*     (4 files)
-    │   ├── standards-*      (7 files)
-    │   ├── zoning-*         (3 files)
-    │   ├── ownership-*      (3 files)
-    │   ├── permit-*         (3 files)
-    │   └── compliance-*     (4 files)
-    ├── placentia/           (checklists + ordinances)
-    └── crossbeam/           (intake & corrections guides)`}</pre>
-        </div>
-      </section>
-
-      {/* Targeted Sheet Review & Trust Guards */}
-      <section className="cb-section cb-section-narrow">
-        <h2 className="heading-section">Zero-Hallucination &amp; Tamper Guards</h2>
-        <p className="cb-section-lead">
-          AEC permitting fails when AI fabricates sheet callouts or blindly trusts untrusted
-          contractor input. PermitFlow enforces deterministic guardrails at every mutation boundary.
-        </p>
-        <div className="cb-grid-2">
-          <article className="cb-card">
-            <div className="cb-icon-title">
-              <AlertTriangle size={18} className="cb-text-coral" aria-hidden="true" />
-              <h3 className="heading-card">Prompt-Injection Firewall</h3>
-            </div>
-            <p className="cb-body-muted">
-              Every untrusted correction text or field note passes through{' '}
-              <code>inspectUntrustedText()</code>. Instruction overrides, script tags, and
-              system-prompt spoofing trigger immediate <code>SECURITY_GUARD_REFUSED</code> rejection
-              and Realtime security broadcasts.
-            </p>
-          </article>
-          <article className="cb-card">
-            <div className="cb-icon-title">
-              <ShieldCheck size={18} className="cb-text-moss" aria-hidden="true" />
-              <h3 className="heading-card">Manifest Citation Gate</h3>
-            </div>
-            <p className="cb-body-muted">
-              Correction verifications must reference valid sheet IDs in the 15-sheet project
-              manifest (e.g., <code>A1</code>, <code>S2</code>, <code>T-1</code>). Citing an
-              invented sheet like <code>Z99</code> raises <code>INVALID_SHEET_CITATION</code>.
-            </p>
-          </article>
+    ├── california/     (26 HCD Handbook files)
+    ├── placentia/      (checklists + ordinances)
+    └── crossbeam/      (intake & corrections guides)`}</pre>
         </div>
       </section>
 
       {/* Infrastructure on Forge */}
       <section className="cb-section">
         <h2 className="heading-section cb-center">Runs 100% on Atlassian</h2>
-        <p className="cb-section-lead cb-center">
-          No external database, no third-party container hosting, and zero external egress scopes.
-        </p>
         <div className="cb-grid-3">
           <article className="cb-card">
             <Globe size={20} className="cb-text-moss" aria-hidden="true" />
             <h3 className="heading-card">Forge SQL &amp; Consumer</h3>
             <p className="cb-body-muted">
               Auto-migrating <code>permit_projects</code> schema via{' '}
-              <code>avi:forge:installed:app</code> stores JSON state + tamper-evident SHA-256 hash
-              chains cleanly inside Atlassian infrastructure.
+              <code>avi:forge:installed:app</code> stores JSON state + SHA-256 hash chains cleanly
+              inside Atlassian infrastructure.
             </p>
           </article>
           <article className="cb-card">
@@ -484,7 +719,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <li>CPC Table 702.1 DFU &amp; meter engine</li>
               <li>CRC R401.3 corner slope &amp; R302.1 fire</li>
               <li>Gov. Code preemption + 30/60-day clocks</li>
-              <li>Jira workflow validator &amp; subtask triggers</li>
+              <li>Clickable 15-sheet markup inspector</li>
               <li>SHA-256 tamper-evident audit ledger</li>
               <li>rovo:mcp + Rovo Co-Pilot + Confluence export</li>
             </ul>

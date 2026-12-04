@@ -1,7 +1,5 @@
 import React, { useRef, useState } from 'react';
 import {
-  AlertCircle,
-  AlertTriangle,
   ArrowLeft,
   Brain,
   CheckCircle2,
@@ -25,8 +23,11 @@ import type {
   DossierDocTab,
   PerspectiveMode,
   ProjectSubTab,
+  SheetEntry,
 } from '../types';
+import { CriticalPathSvg } from './CriticalPathSvg';
 import { MarkdownProse } from './MarkdownProse';
+import { SheetInspectorDialog } from './SheetInspectorDialog';
 
 const CONTRACTOR_PHASES = [
   'Read Plan Set',
@@ -148,6 +149,11 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   const appUuid = data.appId?.split('/').pop() ?? 'local-preview';
   const phases = perspective === 'city' ? CITY_PHASES : CONTRACTOR_PHASES;
   const [showDetailedWorkspace, setShowDetailedWorkspace] = useState(false);
+  const [inspectedSheetId, setInspectedSheetId] = useState<string | null>(null);
+
+  const inspectedSheet: SheetEntry | null = inspectedSheetId
+    ? project.sheets.find((s) => s.sheetId === inspectedSheetId) ?? null
+    : null;
 
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const subTabs: Array<{ key: ProjectSubTab; label: string }> = [
@@ -224,7 +230,13 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               <div className="cb-file-row">
                 <FileText size={16} className="cb-text-moss" aria-hidden="true" />
                 <span>Binder-1232-N-Jefferson.pdf ({project.sheets.length} indexed sheets)</span>
-                <span className="cb-meta-sub cb-ml-auto">CS &rarr; T-3</span>
+                <button
+                  type="button"
+                  className="cb-sheet-chip cb-ml-auto"
+                  onClick={() => setInspectedSheetId('A1')}
+                >
+                  Inspect CS &rarr; T-3
+                </button>
               </div>
               <div className="cb-file-row">
                 <ShieldCheck size={16} className="cb-text-moss" aria-hidden="true" />
@@ -237,7 +249,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           <div className="cb-cta-row">
             <button
               type="button"
-              className="cb-btn cb-btn-primary cb-btn-lg"
+              className="cb-btn cb-btn-primary cb-btn-ledge cb-btn-lg"
               disabled={busy}
               onClick={onStartAnimatedAnalysis}
             >
@@ -246,7 +258,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             </button>
             <button
               type="button"
-              className="cb-btn cb-btn-outline cb-btn-lg"
+              className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg"
               disabled={busy}
               onClick={() => onSetStage('active')}
             >
@@ -254,6 +266,14 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             </button>
           </div>
         </div>
+
+        <SheetInspectorDialog
+          sheet={inspectedSheet}
+          corrections={project.corrections}
+          allSheets={project.sheets}
+          onClose={() => setInspectedSheetId(null)}
+          onSelectSheet={setInspectedSheetId}
+        />
       </div>
     );
   }
@@ -352,7 +372,6 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </h1>
         </div>
 
-        {/* Summary Metric Pill Bar — matches CrossBeam ResultsViewer */}
         <div className="cb-summary-pill">
           <span className="cb-summary-item">
             <ShieldCheck size={15} className="cb-text-moss" aria-hidden="true" />
@@ -379,7 +398,12 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </span>
         </div>
 
-        {/* Dossier Document Tabs */}
+        {/* Visual Critical Path Dependency Flowchart (Critique 02 upgrade) */}
+        <article className="cb-card">
+          <h2 className="heading-card cb-mb-3">Resubmittal Critical Path</h2>
+          <CriticalPathSvg readiness={readiness} />
+        </article>
+
         <div className="cb-tabs-bar" role="tablist" aria-label="Resubmittal Dossier Documents">
           <button
             type="button"
@@ -439,7 +463,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               {readiness.blockerCount > 0 ? (
                 <div className="cb-status-chip cb-chip-coral">
-                  <AlertCircle size={15} aria-hidden="true" />
+                  <ShieldAlert size={15} aria-hidden="true" />
                   <span>{readiness.blockerCount} engineering blocker(s)</span>
                 </div>
               ) : (
@@ -448,22 +472,23 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   <span>0 blockers &mdash; Jira transition UNLOCKED</span>
                 </div>
               )}
-              {readiness.warningCount > 0 && (
-                <div className="cb-status-chip cb-chip-amber">
-                  <AlertTriangle size={15} aria-hidden="true" />
-                  <span>{readiness.warningCount} field warning(s)</span>
-                </div>
-              )}
             </div>
-            <p className="cb-body-muted cb-small">
-              Deterministic calculations check CPC Table 702.1, CRC R401.3 pad step-down, CRC
-              R302.1 soffit fire rating, and Gov. Code &sect;&sect; 66310&ndash;66342 before any
-              Confluence or Jira transition succeeds.
-            </p>
+            <div className="cb-sheet-pills">
+              {['CS', 'A1', 'A1.1', 'A3', 'S1', 'S3'].map((sid) => (
+                <button
+                  key={sid}
+                  type="button"
+                  className="cb-sheet-chip"
+                  onClick={() => setInspectedSheetId(sid)}
+                >
+                  Inspect {sid}
+                </button>
+              ))}
+            </div>
             <div className="cb-side-actions">
               <button
                 type="button"
-                className="cb-btn cb-btn-primary cb-w-full"
+                className="cb-btn cb-btn-primary cb-btn-ledge cb-w-full"
                 disabled={busy}
                 onClick={onPublishDossier}
               >
@@ -488,7 +513,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         <div className="cb-cta-row">
           <button
             type="button"
-            className="cb-btn cb-btn-primary cb-btn-lg"
+            className="cb-btn cb-btn-primary cb-btn-ledge cb-btn-lg"
             onClick={onDownloadBundle}
           >
             <Download size={16} aria-hidden="true" />
@@ -519,6 +544,14 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             Reset &amp; Run Again
           </button>
         </div>
+
+        <SheetInspectorDialog
+          sheet={inspectedSheet}
+          corrections={project.corrections}
+          allSheets={project.sheets}
+          onClose={() => setInspectedSheetId(null)}
+          onSelectSheet={setInspectedSheetId}
+        />
       </div>
     );
   }
@@ -542,7 +575,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </button>
           <button
             type="button"
-            className="cb-btn cb-btn-sm cb-btn-primary"
+            className="cb-btn cb-btn-sm cb-btn-primary cb-btn-ledge"
             disabled={busy}
             onClick={onApplyFieldPackage}
           >
@@ -703,12 +736,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </div>
 
           <article className="cb-card">
+            <h2 className="heading-card cb-mb-3">Parallel Resubmittal Critical Path</h2>
+            <CriticalPathSvg readiness={readiness} />
+          </article>
+
+          <article className="cb-card">
             <h2 className="heading-card">
               Contractor Verification &amp; Security Guards
             </h2>
             <p className="cb-meta-sub cb-mb-3">
-              Answer item clarifications with manifest-valid sheet citations, or trigger the built-in
-              AI safety &amp; sheet-citation firewall drills.
+              Answer item clarifications with manifest-valid sheet citations, pick field presets
+              from Placentia Item #4 / #11, or trigger the built-in AI safety &amp; sheet firewall drills.
             </p>
             <div className="cb-form-grid">
               <div className="cb-field">
@@ -741,6 +779,34 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 />
               </div>
             </div>
+            <div className="cb-sheet-pills cb-mt-2" role="group" aria-label="Quick field answer presets">
+              <button
+                type="button"
+                className="cb-sheet-chip"
+                onClick={() => {
+                  onSelectEditItem('4');
+                  onChangeEditSheets('A1,A2');
+                  onChangeEditNotes(
+                    'Existing 4" ABS lateral (22 + 12 = 34 DFU vs 216 max per CPC Table 702.1) & 3/4" Cu tee @ north hose bib (~30 GPM meter).',
+                  );
+                }}
+              >
+                Preset Item #4: 4&quot; ABS + 3/4&quot; Cu Meter
+              </button>
+              <button
+                type="button"
+                className="cb-sheet-chip"
+                onClick={() => {
+                  onSelectEditItem('11');
+                  onChangeEditSheets('A1,A1.1');
+                  onChangeEditNotes(
+                    'FF=103.10\'; corners NE=102.85\', NW=102.60\', SE=102.50\', SW=102.30\'; slopes >=5% landscape / >=2% concrete draining SW to alley.',
+                  );
+                }}
+              >
+                Preset Item #11: Pad Grades &amp; Slopes
+              </button>
+            </div>
             <div className="cb-field cb-mt-2">
               <label htmlFor="edit-resolution-notes" className="cb-label">
                 Contractor / Engineer Resolution Notes
@@ -756,7 +822,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             <div className="cb-action-bar cb-mt-3">
               <button
                 type="button"
-                className="cb-btn cb-btn-primary"
+                className="cb-btn cb-btn-primary cb-btn-ledge"
                 disabled={busy}
                 onClick={() => onSaveCorrection()}
               >
@@ -799,7 +865,9 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </article>
 
           <article className="cb-card">
-            <h2 className="heading-card">Placentia 2nd-Review Corrections Tracker</h2>
+            <h2 className="heading-card">
+              Placentia 2nd-Review Corrections Tracker (click any sheet to inspect markups)
+            </h2>
             <div className="cb-table-wrap">
               <table className="cb-table">
                 <thead>
@@ -825,7 +893,18 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                       </td>
                       <td>{c.assignedRole}</td>
                       <td>
-                        <code>{c.affectedSheets.join(', ')}</code>
+                        <div className="cb-sheet-pills">
+                          {c.affectedSheets.map((sid) => (
+                            <button
+                              key={sid}
+                              type="button"
+                              className="cb-sheet-chip"
+                              onClick={() => setInspectedSheetId(sid)}
+                            >
+                              {sid}
+                            </button>
+                          ))}
+                        </div>
                         {c.jiraSubtaskKey && (
                           <div className="cb-badge cb-badge-moss cb-mt-1">{c.jiraSubtaskKey}</div>
                         )}
@@ -982,7 +1061,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             </div>
             <button
               type="button"
-              className="cb-btn cb-btn-primary"
+              className="cb-btn cb-btn-primary cb-btn-ledge"
               disabled={busy}
               onClick={onSaveCalculators}
             >
@@ -997,12 +1076,19 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         <div role="tabpanel" aria-labelledby="ws-tab-security" className="cb-tab-stack">
           <div className="cb-grid-2">
             <article className="cb-card">
-              <h2 className="heading-card">15-Sheet Plan Set Manifest ({project.sheets.length})</h2>
+              <h2 className="heading-card">
+                15-Sheet Plan Set Manifest ({project.sheets.length} &middot; click to inspect)
+              </h2>
               <div className="cb-sheet-pills">
                 {project.sheets.map((s) => (
-                  <span key={s.sheetId} className="cb-badge cb-badge-outline">
+                  <button
+                    key={s.sheetId}
+                    type="button"
+                    className="cb-sheet-chip"
+                    onClick={() => setInspectedSheetId(s.sheetId)}
+                  >
                     {s.sheetId}: {s.title}
-                  </span>
+                  </button>
                 ))}
               </div>
             </article>
@@ -1080,7 +1166,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               <h2 className="heading-card">Confluence Resubmittal Dossier &amp; External Rovo MCP</h2>
               <button
                 type="button"
-                className="cb-btn cb-btn-primary cb-ml-auto"
+                className="cb-btn cb-btn-primary cb-btn-ledge cb-ml-auto"
                 disabled={busy}
                 onClick={onPublishDossier}
               >
@@ -1140,6 +1226,14 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           )}
         </div>
       )}
+
+      <SheetInspectorDialog
+        sheet={inspectedSheet}
+        corrections={project.corrections}
+        allSheets={project.sheets}
+        onClose={() => setInspectedSheetId(null)}
+        onSelectSheet={setInspectedSheetId}
+      />
     </div>
   );
 };

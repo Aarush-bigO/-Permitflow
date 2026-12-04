@@ -20,8 +20,19 @@ import { PermitLogo } from './components/PermitLogo';
 import { LandingView } from './components/LandingView';
 import { WorkspaceView } from './components/WorkspaceView';
 import { ProjectWorkspaceView } from './components/ProjectWorkspaceView';
+import { TopographicCanvas } from './components/TopographicCanvas';
 
 type ProjectStage = 'ready' | 'analyzing' | 'active' | 'results';
+
+function emitTopoPulse() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('permitflow:topo-pulse', {
+        detail: { x: window.innerWidth * 0.5, y: Math.min(260, window.innerHeight * 0.35) },
+      }),
+    );
+  }
+}
 
 export const App: React.FC = () => {
   const [view, setView] = useState<AppView>('landing');
@@ -181,6 +192,7 @@ export const App: React.FC = () => {
         kind: 'ok',
         text: `Applied Cameron (GC) verified field measurements + PE stamps -> Readiness ${res.readiness.readinessScore}/100!`,
       });
+      emitTopoPulse();
     } finally {
       setBusy(false);
     }
@@ -252,6 +264,7 @@ export const App: React.FC = () => {
           kind: 'err',
           text: `${res.code ?? 'REJECTED'}: ${res.error ?? 'Blocked by guard.'}`,
         });
+        emitTopoPulse();
         await loadBootstrap(false);
       } else if (res.project && res.readiness) {
         setData((prev) =>
@@ -332,6 +345,7 @@ export const App: React.FC = () => {
           ? 'SHA-256 audit chain intact.'
           : `SHA-256 TAMPER TEST CAUGHT FORGERY AT SEQUENCE #${res.brokenAtSeq}! Production ledger in Forge SQL remains unmodified.`,
       });
+      emitTopoPulse();
     } finally {
       setBusy(false);
     }
@@ -448,6 +462,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="bg-crossbeam-gradient bg-topo-lines">
+      <TopographicCanvas />
       <a href="#main-content" className="visually-hidden skip-link">
         Skip to main content
       </a>

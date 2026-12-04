@@ -145,4 +145,4 @@ For full interactive testing steps inside Jira, Rovo, Confluence, and external M
 
 ## License & Attributions
 
-Released under the [MIT License](LICENSE). Regulatory reference markdown guides and sample City of Placentia Permit `J25-434` workflow data are adapted with attribution from MIT-licensed [CrossBeam Permits (`mikeOnBreeze/cc-crossbeam`)](https://github.com/mikeOnBreeze/cc-crossbeam); see [ATTRIBUTIONS.md](ATTRIBUTIONS.md).
+Released under the [MIT License](LICENSE). See [ATTRIBUTIONS.md](ATTRIBUTIONS.md) for third-party open-source and public municipal dataset notices.

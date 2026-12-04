@@ -36,7 +36,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         </p>
       </div>
 
-      {/* Exact CrossBeam Dual PersonaCards */}
+      {/* Dual Role Perspective Cards */}
       <div className="cb-persona-grid">
         <article className="cb-card cb-persona-card hover-lift">
           <div className="cb-persona-img-wrap">
@@ -129,7 +129,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
         </article>
       </div>
 
-      {/* Active Forge SQL Project Card — matches CrossBeam ContractorDashboard card */}
+      {/* Active Forge SQL Project Card */}
       <section className="cb-projects-strip" aria-labelledby="active-projects-heading">
         <div className="cb-strip-head">
           <div className="cb-icon-tile-round">

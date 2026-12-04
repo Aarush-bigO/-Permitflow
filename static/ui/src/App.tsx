@@ -475,7 +475,7 @@ export const App: React.FC = () => {
 
   if (!data) {
     return (
-      <div className="bg-crossbeam-gradient bg-topo-lines">
+      <div className="bg-permitflow-gradient bg-topo-lines">
         <div className="cb-loading-shell">
           <PermitLogo subtitle="Forge Workspace" />
           <p className="cb-body-muted">Connecting to Forge SQL &amp; Realtime...</p>
@@ -485,13 +485,13 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="bg-crossbeam-gradient bg-topo-lines">
+    <div className="bg-permitflow-gradient bg-topo-lines">
       <TopographicCanvas />
       <a href="#main-content" className="visually-hidden skip-link">
         Skip to main content
       </a>
 
-      {/* Glassmorphic Top Header — CrossBeam style + PermitFlow Jira bar */}
+      {/* Glassmorphic Top Header */}
       <header className="cb-navbar">
         <div className="cb-navbar-inner">
           <button
@@ -665,26 +665,27 @@ export const App: React.FC = () => {
 
       <footer className="cb-footer">
         <p>
-          <strong>PermitFlow</strong> &middot; Built for Atlassian Codegeist 2026 &middot; Runs
-          100% on Atlassian Forge (<code>@forge/sql</code>, <code>@forge/realtime</code>,{' '}
-          <code>rovo:mcp</code>, <code>jira:workflowValidator</code>)
+          <strong>PermitFlow</strong> &middot; Built by <strong>Aarush Bharti</strong> for
+          Atlassian Codegeist 2026 &middot; Runs 100% on Atlassian Forge (<code>@forge/sql</code>,{' '}
+          <code>@forge/realtime</code>, <code>rovo:mcp</code>,{' '}
+          <code>jira:workflowValidator</code>)
         </p>
         <p className="cb-meta-sub">
-          MIT architectural design &amp; ADU artwork adapted from{' '}
-          <a
-            href="https://github.com/mikeOnBreeze/cc-crossbeam"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            mikeOnBreeze/cc-crossbeam
-          </a>{' '}
-          &middot; Source:{' '}
+          Source:{' '}
           <a
             href="https://github.com/Aarush-bigO/-Permitflow"
             target="_blank"
             rel="noopener noreferrer"
           >
             github.com/Aarush-bigO/-Permitflow
+          </a>{' '}
+          &middot;{' '}
+          <a
+            href="https://github.com/Aarush-bigO/-Permitflow/blob/main/LICENSE"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            MIT License
           </a>
         </p>
       </footer>

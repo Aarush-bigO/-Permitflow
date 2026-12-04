@@ -195,7 +195,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         : dossierPreview.correctionsReportMd
     : '';
 
-  // ── Stage 1: CrossBeam "READY" Card ──
+  // ── Stage 1: Ready Package Summary Card ──
   if (stage === 'ready') {
     return (
       <div className="cb-detail-wrap animate-fade-up">
@@ -291,7 +291,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
     );
   }
 
-  // ── Stage 2: CrossBeam "ANALYZING" Stepper + Realtime Stream ──
+  // ── Stage 2: Live Analysis Stepper + Realtime Stream ──
   if (stage === 'analyzing') {
     const streamItems =
       realtimeEvents.length > 0
@@ -362,7 +362,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
     );
   }
 
-  // ── Stage 3: CrossBeam "RESULTS" Editorial Package Celebration ──
+  // ── Stage 3: Editorial Resubmittal Package Celebration ──
   if (stage === 'results' && !showDetailedWorkspace) {
     return (
       <div className="cb-results-wrap animate-fade-up">
@@ -625,7 +625,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         </div>
       </div>
 
-      {/* Compact CrossBeam Hero Header */}
+      {/* Compact Permit Hero Header */}
       <article className="cb-card cb-project-banner">
         <div className="cb-project-banner-left">
           <img

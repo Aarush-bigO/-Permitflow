@@ -52,7 +52,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
     ? project.sheets.find((s) => s.sheetId === inspectedSheetId) ?? null
     : null;
 
-  // Scroll-linked subtle progress indicator matching CrossBeam marketing-progress behavior
+  // Scroll-linked subtle progress indicator driving the 4-stage inspection loop
   useEffect(() => {
     const el = scrubRef.current;
     if (!el || manualOverride) return;
@@ -86,7 +86,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
   return (
     <div className="cb-landing">
-      {/* Hero — faithful to CrossBeam live site & Feb 2026 layout */}
+      {/* Hero */}
       <section className="cb-hero animate-fade-up">
         <p className="cb-eyebrow">
           AI-Powered ADU Permit Review &amp; Jira Compliance Gate
@@ -159,7 +159,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
         />
       </section>
 
-      {/* CrossBeam Live Signature: Hundreds of Pages Interactive Plan-Check Loop */}
+      {/* Interactive 4-Stage Plan-Check Loop */}
       <section
         id="loop-showcase"
         ref={scrubRef}

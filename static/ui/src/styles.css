@@ -1,6 +1,6 @@
 /* ==========================================================================
-   PermitFlow — Magic Dirt v2 Architectural Daylight Design System
-   MIT Design Tokens & Topographic Aesthetic adapted from CrossBeam Permits
+   PermitFlow — Architectural Daylight Design System
+   Original Atlassian Forge Custom UI stylesheet
    ========================================================================== */
 
 :root {
@@ -96,7 +96,7 @@ textarea {
 /* ==========================================================================
    SKY-TO-EARTH GRADIENT + TOPOGRAPHIC CONTOURS
    ========================================================================== */
-.bg-crossbeam-gradient {
+.bg-permitflow-gradient {
   background: linear-gradient(
     180deg,
     #f0f7ff 0%,
@@ -139,7 +139,7 @@ textarea {
   contain-intrinsic-size: auto none auto 100vh;
 }
 
-/* Tactile Press-Ledge & Squeeze Controls matching crossbeam-permits.com */
+/* Tactile Press-Ledge & Squeeze Interactive Controls */
 .cb-btn-ledge {
   border-radius: 6px;
   box-shadow: 0 3px 0 0 var(--primary-deep), 0 8px 20px rgba(28, 25, 23, 0.1);
@@ -386,7 +386,7 @@ textarea {
 }
 
 /* ==========================================================================
-   BUTTONS — CROSSBEAM PILL & TACTILE PRESS-LEDGE
+   BUTTONS — PILL & TACTILE PRESS-LEDGE
    ========================================================================== */
 .cb-btn {
   display: inline-flex;
@@ -569,7 +569,7 @@ textarea {
 }
 
 /* ==========================================================================
-   LANDING PAGE SECTIONS (FAITHFUL CROSSBEAM FEB 2026 FLOW)
+   LANDING PAGE SECTIONS
    ========================================================================== */
 .cb-landing {
   display: flex;
@@ -1522,24 +1522,24 @@ textarea {
 }
 
 /* ==========================================================================
-   EDITORIAL MARKDOWN PROSE (CROSSBEAM RESULTS STYLE)
+   EDITORIAL MARKDOWN PROSE
    ========================================================================== */
-.prose-crossbeam h1,
-.prose-crossbeam h2,
-.prose-crossbeam h3,
-.prose-crossbeam h4 {
+.prose-permitflow h1,
+.prose-permitflow h2,
+.prose-permitflow h3,
+.prose-permitflow h4 {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
   color: var(--foreground);
 }
 
-.prose-crossbeam h4 {
+.prose-permitflow h4 {
   font-size: 0.98rem;
   font-weight: 700;
   margin: 1rem 0 0.4rem;
 }
 
-.prose-crossbeam h1 {
+.prose-permitflow h1 {
   font-size: 1.45rem;
   font-weight: 700;
   margin: 0 0 1rem;
@@ -1547,41 +1547,41 @@ textarea {
   border-left: 3px solid var(--primary);
 }
 
-.prose-crossbeam h2 {
+.prose-permitflow h2 {
   font-size: 1.2rem;
   font-weight: 700;
   margin: 1.5rem 0 0.75rem;
 }
 
-.prose-crossbeam h3 {
+.prose-permitflow h3 {
   font-size: 1.05rem;
   font-weight: 700;
   margin: 1.25rem 0 0.5rem;
 }
 
-.prose-crossbeam p {
+.prose-permitflow p {
   margin: 0 0 0.9rem;
   line-height: 1.7;
   font-size: 14px;
 }
 
-.prose-crossbeam ul,
-.prose-crossbeam ol {
+.prose-permitflow ul,
+.prose-permitflow ol {
   margin: 0 0 1rem 1.25rem;
   padding-left: 0.4rem;
 }
 
-.prose-crossbeam li {
+.prose-permitflow li {
   margin-bottom: 0.4rem;
   line-height: 1.6;
   font-size: 14px;
 }
 
-.prose-crossbeam li::marker {
+.prose-permitflow li::marker {
   color: var(--primary);
 }
 
-.prose-crossbeam code,
+.prose-permitflow code,
 code {
   background: rgba(45, 106, 79, 0.09);
   color: var(--primary);
@@ -1590,13 +1590,13 @@ code {
   font-size: 0.88em;
 }
 
-.prose-crossbeam hr {
+.prose-permitflow hr {
   border: 0;
   border-top: 1px solid var(--border-soft);
   margin: 1.25rem 0;
 }
 
-.prose-crossbeam blockquote {
+.prose-permitflow blockquote {
   border-left: 3px solid rgba(45, 106, 79, 0.45);
   padding-left: 1rem;
   margin: 1.25rem 0;
@@ -1604,21 +1604,21 @@ code {
   color: var(--muted-foreground);
 }
 
-.prose-crossbeam table {
+.prose-permitflow table {
   width: 100%;
   margin: 1rem 0;
   border-collapse: collapse;
   font-size: 13px;
 }
 
-.prose-crossbeam th,
-.prose-crossbeam td {
+.prose-permitflow th,
+.prose-permitflow td {
   padding: 8px 10px;
   border: 1px solid var(--border);
   text-align: left;
 }
 
-.prose-crossbeam th {
+.prose-permitflow th {
   background: rgba(224, 234, 255, 0.6);
   font-weight: 700;
 }

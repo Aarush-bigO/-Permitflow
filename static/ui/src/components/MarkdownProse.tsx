@@ -176,5 +176,5 @@ export const MarkdownProse: React.FC<{ markdown: string }> = ({ markdown }) => {
     blocks.push(<p key={`p-${keyCounter++}`}>{renderInline(paraLines.join(' '))}</p>);
   }
 
-  return <div className="prose-crossbeam">{blocks}</div>;
+  return <div className="prose-permitflow">{blocks}</div>;
 };

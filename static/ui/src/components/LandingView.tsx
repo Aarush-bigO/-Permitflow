@@ -2,24 +2,22 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  Clock,
   Compass,
   Cpu,
   Database,
   Eye,
   FileText,
   GitBranch,
-  Globe,
+  Info,
   Landmark,
-  Layers,
   Play,
-  Radio,
   Search,
-  Server,
+  ShieldCheck,
   TrendingUp,
   Wrench,
 } from 'lucide-react';
 import type { BootstrapPayload, SheetEntry } from '../types';
+import { ArchitectureInfoDialog } from './ArchitectureInfoDialog';
 import { SheetInspectorDialog } from './SheetInspectorDialog';
 
 interface LandingViewProps {
@@ -48,6 +46,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   const [loopHovered, setLoopHovered] = useState(false);
   const [promotedFlag, setPromotedFlag] = useState(true);
   const [inspectedSheetId, setInspectedSheetId] = useState<string | null>(null);
+  const [infoOpen, setInfoOpen] = useState(false);
   const scrubRef = useRef<HTMLElement | null>(null);
   const inspectedSheet: SheetEntry | null = inspectedSheetId
     ? project.sheets.find((s) => s.sheetId === inspectedSheetId) ?? null
@@ -56,7 +55,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   // Scroll-linked subtle progress indicator driving the 4-stage inspection loop
   useEffect(() => {
     const el = scrubRef.current;
-    if (!el || manualOverride || loopHovered) return;
+    if (!el || manualOverride || loopHovered || infoOpen || inspectedSheetId !== null) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let rafId: number | null = null;
@@ -78,7 +77,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
       window.removeEventListener('scroll', onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, [manualOverride, loopHovered]);
+  }, [manualOverride, loopHovered, infoOpen, inspectedSheetId]);
 
   const selectStage = (idx: number) => {
     setManualOverride(true);
@@ -89,38 +88,31 @@ export const LandingView: React.FC<LandingViewProps> = ({
     <div className="cb-landing">
       {/* Hero */}
       <section className="cb-hero animate-fade-up">
-        <p className="cb-eyebrow">
-          AI-Powered ADU Permit Review &amp; Jira Compliance Gate
-        </p>
+        <p className="cb-eyebrow">ADU Plan Review &amp; Jira Gate</p>
         <h1 className="heading-display cb-hero-title">
-          AI Agent Architecture for{' '}
-          <span className="cb-text-moss">ADU Permit</span> Review
+          Instant Pre-Check for{' '}
+          <span className="cb-text-moss">ADU Permits</span>
         </h1>
         <p className="cb-hero-lead">
-          A builder received a 10-item 2nd-review corrections letter from the City of
-          Placentia. His engineer took days to parse it. PermitFlow checks hydraulics,
-          grading, fire separation, and state preemption directly inside Jira &amp; Rovo MCP.
-        </p>
-        <p className="cb-hero-sub">
-          Move your pointer anywhere across the survey canvas to inspect live contour elevation,
-          or launch the interactive Placentia plan-check workspace below.
+          Verify plumbing DFU, grading slopes, and fire setbacks before submittal &mdash; and gate
+          Jira transitions automatically.
         </p>
 
         <div className="cb-hero-metrics">
           <span>
-            <strong>41</strong> statutory reference files
+            <strong>41</strong> code guides
           </span>
           <span className="cb-sep" aria-hidden="true">
             |
           </span>
           <span>
-            <strong>3</strong> physics calculators
+            <strong>3</strong> physics engines
           </span>
           <span className="cb-sep" aria-hidden="true">
             |
           </span>
           <span>
-            <strong>15</strong> indexed plan sheets
+            <strong>15</strong> plan sheets
           </span>
         </div>
 
@@ -142,6 +134,15 @@ export const LandingView: React.FC<LandingViewProps> = ({
           >
             See Demo Loop
           </button>
+          <button
+            type="button"
+            className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg"
+            aria-label="Open PermitFlow system guide and architecture info"
+            onClick={() => setInfoOpen(true)}
+          >
+            <Info size={16} aria-hidden="true" />
+            Platform Info
+          </button>
           <a
             href="https://github.com/Aarush-bigO/-Permitflow"
             target="_blank"
@@ -149,7 +150,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             className="cb-btn cb-btn-outline cb-btn-squeeze cb-btn-lg"
           >
             <GitBranch size={16} aria-hidden="true" />
-            View Source
+            GitHub
           </a>
         </div>
       </section>
@@ -173,11 +174,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
         className="cb-section cb-section-narrow animate-fade-up stagger-2"
       >
         <h2 className="heading-section cb-center">
-          Hundreds of pages. Months of work. Checked in seconds.
+          Hundreds of pages. Checked in seconds.
         </h2>
         <p className="cb-section-lead cb-center">
           Step through Placentia Permit <strong>{project.permitNumber}</strong> ({project.address})
-          from plan ingestion and CAD wireframe verification to deterministic Jira workflow gating.
+          from plan intake to Jira transition approval.
         </p>
 
         <article
@@ -517,17 +518,15 @@ export const LandingView: React.FC<LandingViewProps> = ({
               <p className="cb-body-muted">
                 {readiness.canResubmit ? (
                   <>
-                    Verified 4&quot; sewer capacity ({readiness.plumbing.totalDfu}/
-                    {readiness.plumbing.drainCapacityDfu} DFU), positive perimeter drainage fall (+
-                    {readiness.grading.minStepDownInches}&quot;), and 1-hour Type X patio soffit
-                    detail &mdash; ready to inspect sheets or publish to Confluence.
+                    Verified {readiness.plumbing.totalDfu}/{readiness.plumbing.drainCapacityDfu} DFU,{' '}
+                    +{readiness.grading.minStepDownInches}&quot; grade step, and 1-hr soffit &mdash;
+                    ready for Confluence export.
                   </>
                 ) : (
                   <>
-                    Inspect failing 3&quot; sewer DFU utilization ({readiness.plumbing.totalDfu}/
-                    {readiness.plumbing.drainCapacityDfu} DFU), negative drainage slope (
-                    {readiness.grading.minStepDownInches}&quot;), and unrated patio soffit, click
-                    any cited sheet chip to inspect its markups, or publish to Confluence.
+                    Inspect failing 3&quot; sewer ({readiness.plumbing.totalDfu}/
+                    {readiness.plumbing.drainCapacityDfu} DFU), negative slope (
+                    {readiness.grading.minStepDownInches}&quot;), and unrated soffit.
                   </>
                 )}
               </p>
@@ -558,8 +557,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
       <section className="cb-section cb-section-narrow">
         <h2 className="heading-section cb-center">One Plan Set, Two Timelines</h2>
         <p className="cb-section-lead cb-center">
-          Most permit delays aren&apos;t construction time &mdash; they&apos;re avoidable
-          correction rounds caused by missing sheet cross-references and unverified physics.
+          Catch missing callouts and failing physics before Round 1 instead of losing months at the
+          counter.
         </p>
 
         <article className="cb-card cb-timeline-card">
@@ -589,276 +588,82 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </article>
       </section>
 
-      {/* The Pipeline — Anatomy of a Corrections Flow */}
+      {/* Built for Both Sides */}
       <section className="cb-section cb-section-narrow">
-        <h2 className="heading-section cb-center">Anatomy of a Corrections Flow</h2>
-        <p className="cb-section-lead cb-center">
-          From city correction letter to signed Confluence resubmittal dossier &mdash;
-          four deterministic stages running completely inside Atlassian Forge.
-        </p>
-
-        <div className="cb-pipeline">
-          <article className="cb-card cb-step-card">
-            <div className="cb-step-row">
-              <div className="cb-icon-tile">
-                <FileText size={20} aria-hidden="true" />
-              </div>
-              <div className="cb-step-content">
-                <div className="cb-step-head">
-                  <h3 className="heading-card">1. Plan Manifest &amp; Correction Intake</h3>
-                  <span className="cb-tag">Forge SQL + SHA-256</span>
-                </div>
-                <p className="cb-body-muted">
-                  Indexes every architectural &amp; structural sheet (<code>CS</code>,{' '}
-                  <code>A1</code>&ndash;<code>A3</code>, <code>SN1</code>&ndash;<code>S3</code>,{' '}
-                  <code>T-1</code>&ndash;<code>T-3</code>) in <code>@forge/sql</code>. No response
-                  can cite a sheet ID outside the verified manifest.
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <div className="cb-connector" aria-hidden="true" />
-
-          <article className="cb-card cb-step-card">
-            <div className="cb-step-row">
-              <div className="cb-icon-tile">
-                <Layers size={20} aria-hidden="true" />
-              </div>
-              <div className="cb-step-content">
-                <div className="cb-step-head">
-                  <h3 className="heading-card">2. Statutory Skill Router</h3>
-                  <span className="cb-tag">rovo:skill (41 files)</span>
-                </div>
-                <p className="cb-body-muted">
-                  The bundled <code>permit-code-auditor</code> skill packages the California HCD ADU
-                  Handbook, Gov. Code &sect;&sect; 66310&ndash;66342, and Placentia checklists with
-                  a 4-step decision tree router so Rovo or external MCP agents load only the exact
-                  governing clauses.
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <div className="cb-connector" aria-hidden="true" />
-
-          <article className="cb-card cb-step-card">
-            <div className="cb-step-row">
-              <div className="cb-icon-tile">
-                <Cpu size={20} aria-hidden="true" />
-              </div>
-              <div className="cb-step-content">
-                <div className="cb-step-head">
-                  <h3 className="heading-card">3. Deterministic Physics &amp; Jira Validator</h3>
-                  <span className="cb-tag">jira:workflowValidator</span>
-                </div>
-                <p className="cb-body-muted">
-                  Pure TypeScript engines compute CPC Table 702.1 DFU fixture capacity, CRC R401.3
-                  pad grading elevation steps, CRC R302.1 fire-rating setbacks, and PE stamp gates.
-                  Jira transitions stay locked until <code>readinessScore === 100</code>.
-                </p>
-                <div className="cb-code-line">
-                  evaluatePermitReadiness(project) &rarr; {'{ canResubmit, blockerCount, readinessScore }'}
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <div className="cb-connector" aria-hidden="true" />
-
-          <article className="cb-card cb-step-card">
-            <div className="cb-step-row">
-              <div className="cb-icon-tile">
-                <Database size={20} aria-hidden="true" />
-              </div>
-              <div className="cb-step-content">
-                <div className="cb-step-head">
-                  <h3 className="heading-card">4. Live Realtime &amp; Confluence Resubmittal</h3>
-                  <span className="cb-tag">@forge/realtime + Confluence</span>
-                </div>
-                <p className="cb-body-muted">
-                  Discipline Jira sub-tasks auto-recompute permit readiness via issue triggers and
-                  push signed Realtime events to the browser. Once clear, PermitFlow publishes the
-                  citation-backed Response Letter, Scope of Work, and Corrections Report to Confluence.
-                </p>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* Built for Real People — Builder vs City */}
-      <section className="cb-section">
         <div className="cb-grid-2">
           <article className="cb-card cb-border-moss">
             <div className="cb-icon-title">
               <Wrench size={18} className="cb-text-moss" aria-hidden="true" />
-              <h3 className="heading-card">The Builder &amp; Expediter</h3>
+              <h3 className="heading-card">Builders &amp; Expediters</h3>
             </div>
             <p className="cb-body-muted">
-              Cameron receives a 10-item 2nd-review corrections letter from the City of Placentia.
-              PermitFlow spawns discipline Jira tasks, validates verified site measurements with
-              sheet citations, and drafts an inspection-ready resubmittal packet.
+              Verify site measurements, assign discipline Jira tasks, and build citation-backed
+              resubmittal packets.
             </p>
           </article>
           <article className="cb-card cb-border-soil">
             <div className="cb-icon-title">
               <Landmark size={18} className="cb-text-soil" aria-hidden="true" />
-              <h3 className="heading-card">The City Plan Checker</h3>
+              <h3 className="heading-card">City Plan Checkers</h3>
             </div>
             <p className="cb-body-muted">
-              Understaffed building departments use the exact same deterministic validator and
-              state-preemption engine to verify DFU sums, drainage slopes, fire soffit details, and
-              SHA-256 audit chains before approving resubmittal.
+              Confirm DFU totals, drainage slopes, fire details, and SHA-256 history in one view.
             </p>
           </article>
         </div>
       </section>
 
-      {/* Skills Architecture & Guards */}
-      <section className="cb-section">
-        <h2 className="heading-section">41 Reference Files, Not One Prompt</h2>
-        <p className="cb-section-lead">
-          The California ADU &amp; Plan-Check skill encodes the HCD ADU Handbook, Government Code
-          &sect;&sect; 66310&ndash;66342, and Placentia checklists directly inside the Forge bundle.
-        </p>
-        <div className="cb-grid-2 cb-align-start">
-          <div className="cb-prose-list">
-            <p>
-              <strong>Decision tree, not keyword guessing.</strong> Every review item routes
-              through lot type &rarr; construction type &rarr; state preemption &rarr; city
-              ordinance so engineers and AI tools read only governing clauses.
-            </p>
-            <p>
-              <strong>Zero external LLM cost or egress.</strong> Exposed natively via{' '}
-              <code>rovo:mcp</code>, <code>rovo:agent</code>, and <code>rovo:skill</code> on the
-              host site&apos;s enterprise Rovo quota with zero external permissions in{' '}
-              <code>manifest.yml</code>.
-            </p>
-            <div className="cb-mini-grid">
-              <div className="cb-mini-stat">
-                <strong>Height:</strong> 16&ndash;25 ft by type
-              </div>
-              <div className="cb-mini-stat">
-                <strong>Size:</strong> 850&ndash;1,200 sq ft
-              </div>
-              <div className="cb-mini-stat">
-                <strong>Setbacks:</strong> 4 ft max side/rear
-              </div>
-              <div className="cb-mini-stat">
-                <strong>Impact Fees:</strong> Exempt &le; 750 sq ft
-              </div>
-            </div>
-          </div>
-          <pre className="cb-tree-pre">{`skills/permit-code-auditor/
-├── SKILL.md                  ← Decision tree router
-└── references/               (41 statutory files)
-    ├── common-building-codes.md  (CPC / CRC / ASCE core)
-    ├── california/           (28 HCD Handbook files)
-    └── placentia/            (12 checklists & ordinances)`}</pre>
-        </div>
-      </section>
-
-      {/* Infrastructure on Forge */}
-      <section className="cb-section">
-        <h2 className="heading-section cb-center">Runs 100% on Atlassian</h2>
+      {/* Core Platform Capabilities */}
+      <section className="cb-section cb-section-narrow">
         <div className="cb-grid-3">
           <article className="cb-card">
-            <Globe size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">Forge SQL &amp; Consumer</h3>
+            <Cpu size={20} className="cb-text-moss" aria-hidden="true" />
+            <h3 className="heading-card">Deterministic Physics</h3>
             <p className="cb-body-muted">
-              Auto-migrating <code>permit_projects</code> schema via{' '}
-              <code>avi:forge:installed:app</code> stores JSON state + SHA-256 hash chains cleanly
-              inside Atlassian infrastructure.
+              CPC hydraulics, CRC grading, and fire ratings verified in code &mdash; never guessed.
             </p>
           </article>
           <article className="cb-card">
-            <Radio size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">Forge Realtime &amp; Jira</h3>
+            <ShieldCheck size={20} className="cb-text-moss" aria-hidden="true" />
+            <h3 className="heading-card">Native Jira Gate</h3>
             <p className="cb-body-muted">
-              Matched project-scoped publish/subscribe tokens push live calculations and
-              sub-task reconciliation events across Jira issue panels without polling.
+              Workflow transitions stay locked until every sheet citation and stamp reaches 100/100.
             </p>
           </article>
           <article className="cb-card">
-            <Server size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">Rovo MCP &amp; Teamwork Graph</h3>
+            <Database size={20} className="cb-text-moss" aria-hidden="true" />
+            <h3 className="heading-card">Runs 100% on Forge</h3>
             <p className="cb-body-muted">
-              Six <code>rovo:mcp</code> tools + persisted/curated Teamwork Graph team queries let
-              Claude, Cursor, Antigravity, and Rovo Chat verify permit readiness directly.
+              Zero external servers or LLM billing &mdash; built natively on Forge SQL, Realtime,
+              Rovo, and Confluence.
             </p>
           </article>
         </div>
       </section>
 
       {/* Stats Strip */}
-      <section className="cb-section">
+      <section className="cb-section cb-section-narrow">
         <div className="cb-stats-4">
           <div>
             <TrendingUp size={20} className="cb-text-moss cb-stat-icon" aria-hidden="true" />
             <p className="cb-stat-num">429,503</p>
-            <p className="cb-stat-label">ADU permits in CA since 2018</p>
+            <p className="cb-stat-label">CA ADU permits since 2018</p>
           </div>
           <div>
             <AlertTriangle size={20} className="cb-text-coral cb-stat-icon" aria-hidden="true" />
             <p className="cb-stat-num">90%+</p>
-            <p className="cb-stat-label">require corrections on first submittal</p>
+            <p className="cb-stat-label">hit corrections on Round 1</p>
           </div>
           <div>
             <Search size={20} className="cb-text-soil cb-stat-icon" aria-hidden="true" />
             <p className="cb-stat-num">24 / 24</p>
-            <p className="cb-stat-label">passing Vitest &amp; fuzz invariants</p>
+            <p className="cb-stat-label">passing test invariants</p>
           </div>
           <div>
             <Compass size={20} className="cb-text-moss cb-stat-icon" aria-hidden="true" />
             <p className="cb-stat-num">0 External</p>
-            <p className="cb-stat-label">egress permissions declared</p>
+            <p className="cb-stat-label">egress permissions</p>
           </div>
-        </div>
-      </section>
-
-      {/* Where It Stands */}
-      <section className="cb-section">
-        <h2 className="heading-section cb-center">Where It Stands</h2>
-        <div className="cb-grid-3">
-          <article className="cb-card cb-border-moss">
-            <div className="cb-icon-title">
-              <CheckCircle2 size={18} className="cb-text-moss" aria-hidden="true" />
-              <h3 className="heading-card">Working End-to-End</h3>
-            </div>
-            <ul className="cb-plain-list">
-              <li>CPC Table 702.1 DFU &amp; meter engine</li>
-              <li>CRC R401.3 corner slope &amp; R302.1 fire</li>
-              <li>Gov. Code preemption + 30/60-day clocks</li>
-              <li>Clickable 15-sheet markup inspector</li>
-              <li>SHA-256 tamper-evident audit ledger</li>
-              <li>rovo:mcp + Rovo Co-Pilot + Confluence export</li>
-            </ul>
-          </article>
-          <article className="cb-card cb-border-soil">
-            <div className="cb-icon-title">
-              <Clock size={18} className="cb-text-soil" aria-hidden="true" />
-              <h3 className="heading-card">Demo Modes Ready</h3>
-            </div>
-            <ul className="cb-plain-list">
-              <li>Localhost Vite + SSE simulator (`:4173`)</li>
-              <li>Atlassian Forge Jira Issue &amp; Global Page</li>
-              <li>City Reviewer vs Contractor flows</li>
-              <li>1-click blocked &harr; reconciled state</li>
-            </ul>
-          </article>
-          <article className="cb-card cb-border-info">
-            <div className="cb-icon-title">
-              <Compass size={18} className="cb-text-info" aria-hidden="true" />
-              <h3 className="heading-card">Next Release</h3>
-            </div>
-            <ul className="cb-plain-list">
-              <li>Attach Forge site via <code>forge register</code></li>
-              <li>Publish Confluence Space auto-folders</li>
-              <li>Expand rulesets beyond California ADUs</li>
-              <li>Submit Codegeist 2026 live demo video</li>
-            </ul>
-          </article>
         </div>
       </section>
 
@@ -868,6 +673,12 @@ export const LandingView: React.FC<LandingViewProps> = ({
         allSheets={project.sheets}
         onClose={() => setInspectedSheetId(null)}
         onSelectSheet={setInspectedSheetId}
+      />
+
+      <ArchitectureInfoDialog
+        open={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        onTryLive={onEnterWorkspace}
       />
     </div>
   );

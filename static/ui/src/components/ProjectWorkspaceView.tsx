@@ -768,8 +768,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 : 'Contractor Verification & Security Guards'}
             </h2>
             <p className="cb-meta-sub cb-mb-3">
-              Answer item clarifications with manifest-valid sheet citations, pick field presets
-              from Placentia Item #4 / #11, or trigger the built-in AI safety &amp; sheet firewall drills.
+              Verify items against the 15-sheet manifest, test presets, or trigger guard drills.
             </p>
             <div className="cb-form-grid">
               <div className="cb-field">

@@ -53,9 +53,8 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <Building2 size={18} className="cb-text-moss" aria-hidden="true" />
             <h2 className="heading-card">City Reviewer</h2>
           </div>
-          <p className="cb-body-muted">
-            I&apos;m reviewing a 2nd-round permit submission. Help me verify engineering calcs,
-            enforce Jira transition locks, and check CA Gov. Code preemption.
+        <p className="cb-body-muted">
+            Verify calculations, lock Jira transitions, and enforce CA preemption rules.
           </p>
           <div className="cb-persona-meta">
             <p className="cb-meta-strong">1232 N Jefferson ADU &middot; {project.permitNumber}</p>
@@ -99,8 +98,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <h2 className="heading-card">Contractor</h2>
           </div>
           <p className="cb-body-muted">
-            I got a corrections letter back from Placentia. Help me answer field questions,
-            verify lateral sizing &amp; pad elevations, and build the Confluence package.
+            Confirm field measurements, verify slopes &amp; lateral sizing, and publish to Confluence.
           </p>
           <div className="cb-persona-meta">
             <p className="cb-meta-strong">1232 N Jefferson ADU &middot; {project.permitNumber}</p>

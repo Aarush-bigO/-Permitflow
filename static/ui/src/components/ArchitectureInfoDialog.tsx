@@ -51,7 +51,7 @@ const InnerArchitectureModal: React.FC<{
                 How PermitFlow Works
               </h1>
               <p className="cb-meta-sub">
-                A plain-English guide to how your permit is checked inside Jira &amp; Confluence
+                Automated permit review inside Jira &amp; Confluence
               </p>
             </div>
           </div>
@@ -82,44 +82,40 @@ const InnerArchitectureModal: React.FC<{
                 <span className="cb-tag">15 Plan Sheets</span>
               </div>
               <p className="cb-body-muted">
-                Every drawing page in your permit set (Site Plan, Floor Plan, Elevations,
-                Structural) is listed so notes only point to real sheets.
+                Indexes every drawing page so comments only cite real sheets.
               </p>
             </div>
             <div className="cb-markup-item">
               <div className="cb-markup-top">
                 <span className="cb-badge cb-badge-moss">
-                  <Cpu size={12} aria-hidden="true" /> 2. Check Real Building Math
+                  <Cpu size={12} aria-hidden="true" /> 2. Run Code Math
                 </span>
-                <span className="cb-tag">Zero AI Guessing</span>
+                <span className="cb-tag">Deterministic</span>
               </div>
               <p className="cb-body-muted">
-                Built-in calculators check drain pipe capacity, yard drainage slopes, and patio fire
-                protection automatically using exact California building rules.
+                Verifies drain capacity, yard slopes, and patio fire protection with exact California rules.
               </p>
             </div>
             <div className="cb-markup-item">
               <div className="cb-markup-top">
                 <span className="cb-badge cb-badge-moss">
-                  <Server size={12} aria-hidden="true" /> 3. Assign &amp; Track Fixes in Jira
+                  <Server size={12} aria-hidden="true" /> 3. Gate Jira Approval
                 </span>
-                <span className="cb-tag">Jira &amp; Rovo AI</span>
+                <span className="cb-tag">Jira &amp; Rovo</span>
               </div>
               <p className="cb-body-muted">
-                Turns city comments into Jira tasks for your builder and engineer, and holds approval
-                until every required fix hits 100/100.
+                Creates team tasks and locks transition until readiness reaches 100/100.
               </p>
             </div>
             <div className="cb-markup-item">
               <div className="cb-markup-top">
                 <span className="cb-badge cb-badge-moss">
-                  <Radio size={12} aria-hidden="true" /> 4. Build Your Ready City Packet
+                  <Radio size={12} aria-hidden="true" /> 4. Export Signed Packet
                 </span>
-                <span className="cb-tag">Confluence Export</span>
+                <span className="cb-tag">Confluence</span>
               </div>
               <p className="cb-body-muted">
-                Creates your city response letter, scope checklist, and tamper-proof change history
-                for instant download or sharing in Confluence.
+                Generates the response letter, revision diff, and signed proof for Confluence.
               </p>
             </div>
           </div>
@@ -128,26 +124,22 @@ const InnerArchitectureModal: React.FC<{
         <div className="cb-dialog-section">
           <div className="cb-icon-title">
             <CheckCircle2 size={16} className="cb-text-moss" aria-hidden="true" />
-            <h2 className="heading-card">California ADU Key Rules Checked Automatically</h2>
+            <h2 className="heading-card">California ADU Standards</h2>
           </div>
           <div className="cb-mini-grid">
             <div className="cb-mini-stat">
-              <strong>Max Height:</strong> 16 to 25 ft by type
+              <strong>Max Height:</strong> 16 to 25 ft
             </div>
             <div className="cb-mini-stat">
               <strong>Max Size:</strong> 850 to 1,200 sq ft
             </div>
             <div className="cb-mini-stat">
-              <strong>Lot Setbacks:</strong> 4 ft side &amp; rear
+              <strong>Setbacks:</strong> 4 ft side &amp; rear
             </div>
             <div className="cb-mini-stat">
-              <strong>City Fees:</strong> Waived &le; 750 sq ft
+              <strong>Impact Fees:</strong> Waived &le; 750 sq ft
             </div>
           </div>
-          <p className="cb-body-muted cb-mt-2">
-            Runs privately inside Atlassian Cloud with <strong>41 local rule guides</strong>,
-            zero external servers, and built-in checks against bad inputs.
-          </p>
         </div>
 
         <div className="cb-dialog-foot">

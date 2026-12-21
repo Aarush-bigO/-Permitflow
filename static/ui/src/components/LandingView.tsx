@@ -9,12 +9,10 @@ import {
   FileText,
   GitBranch,
   Info,
-  Landmark,
   Play,
   Search,
   ShieldCheck,
   TrendingUp,
-  Wrench,
 } from 'lucide-react';
 import type { BootstrapPayload, SheetEntry } from '../types';
 
@@ -45,7 +43,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   onRunLiveDemo,
   onOpenShowcaseResults,
 }) => {
-  const { project, readiness } = data;
+  const { project } = data;
   const [loopStage, setLoopStage] = useState<number>(2);
   const [manualOverride, setManualOverride] = useState(false);
   const [loopHovered, setLoopHovered] = useState(false);
@@ -105,31 +103,30 @@ export const LandingView: React.FC<LandingViewProps> = ({
     <div className="cb-landing">
       {/* Hero */}
       <section className="cb-hero animate-fade-up">
-        <p className="cb-eyebrow">Home &amp; ADU Permit Review</p>
+        <p className="cb-eyebrow">ADU Plan Check for Jira</p>
         <h1 className="heading-display cb-hero-title">
           Get ADU Permits{' '}
           <span className="cb-text-moss">Approved Faster</span>
         </h1>
         <p className="cb-hero-lead">
-          Check plumbing, yard slopes, and fire safety rules before you apply so your permit
-          passes inside Jira.
+          Verify plumbing, yard slopes, and fire rules before you submit in Jira.
         </p>
 
         <div className="cb-hero-metrics">
           <span>
-            <strong>41</strong> local rule guides
+            <strong>41</strong> code guides
           </span>
           <span className="cb-sep" aria-hidden="true">
             |
           </span>
           <span>
-            <strong>3</strong> automatic math checks
+            <strong>3</strong> live calculators
           </span>
           <span className="cb-sep" aria-hidden="true">
             |
           </span>
           <span>
-            <strong>15</strong> plan sheets verified
+            <strong>15</strong> plan sheets
           </span>
         </div>
 
@@ -191,11 +188,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
         className="cb-section cb-section-narrow animate-fade-up stagger-2"
       >
         <h2 className="heading-section cb-center">
-          Hundreds of pages. Checked in seconds.
+          Plan Review in Seconds
         </h2>
         <p className="cb-section-lead cb-center">
-          Follow Placentia Permit <strong>{project.permitNumber}</strong> ({project.address})
-          from city notes to ready for approval.
+          Permit <strong>{project.permitNumber}</strong> &middot; {project.address}, {project.city}
         </p>
 
         <article
@@ -206,10 +202,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <div className="cb-loop-header">
             <div>
               <h3 className="heading-card">
-                600 sq ft ADU + Covered Patio [{project.city} &middot; {project.permitNumber}]
+                600 sq ft ADU + Patio ({project.permitNumber})
               </h3>
               <p className="cb-meta-sub">
-                Interactive 4-step review &middot; {project.sheets.length} plan sheets
+                {project.sheets.length} plan sheets &middot; {project.corrections.length} review items
               </p>
             </div>
             <div className="cb-loop-stages" role="tablist" aria-label="Plan check workflow stages">
@@ -246,13 +242,13 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     {tab.label}
                   </button>
                 ))}
-                <span className="cb-meta-sub cb-ml-auto">Click any sheet &middot; 15 indexed</span>
+                <span className="cb-meta-sub cb-ml-auto">15 sheets</span>
               </div>
               <div className="cb-dashed-intake">
-                <FileText size={26} className="cb-text-moss" aria-hidden="true" />
-                <p className="cb-meta-strong">Builder plans uploaded &middot; 15 sheets &middot; PDF</p>
+                <FileText size={24} className="cb-text-moss" aria-hidden="true" />
+                <p className="cb-meta-strong">Plan set loaded &middot; 15 sheets</p>
                 <p className="cb-meta-sub">
-                  2nd-Review-Corrections-1232-Jefferson-St-Placentia.pdf + Binder-1232-N-Jefferson.pdf
+                  Architectural, structural, and energy drawings indexed
                 </p>
               </div>
             </div>
@@ -267,19 +263,19 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   aria-label="Property setback, pipe, and yard slope diagram for Placentia J25-434"
                   className="cb-wireframe-svg"
                 >
-                  <rect x="10" y="10" width="400" height="240" rx="6" fill="none" stroke="#c6d9c0" strokeWidth="1.2" />
-                  <line x1="26" y1="226" x2="340" y2="226" stroke="#c6d9c0" strokeWidth="1" strokeDasharray="3 3" />
+                  <rect x="10" y="10" width="400" height="240" rx="6" fill="none" stroke="#cbd5e1" strokeWidth="1.2" />
+                  <line x1="26" y1="226" x2="340" y2="226" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />
                   <text x="180" y="241" fontSize="9.5" textAnchor="middle" fill="#64748b" fontFamily="monospace">
                     PLUMBING &middot; YARD SLOPE &middot; FIRE CHECK
                   </text>
-                  <rect x="44" y="42" width="210" height="150" fill="rgba(45,106,79,0.08)" stroke="#2e6b50" strokeWidth="1.5" />
-                  <text x="64" y="88" fontSize="10.5" fontWeight="700" fill="#1c1917">
+                  <rect x="44" y="42" width="210" height="150" fill="rgba(20,83,45,0.06)" stroke="#14532d" strokeWidth="1.5" />
+                  <text x="64" y="88" fontSize="10.5" fontWeight="700" fill="#0f172a">
                     600 SQ FT DETACHED ADU
                   </text>
-                  <text x="64" y="110" fontSize="9.5" fill="#2e6b50" fontFamily="monospace">
+                  <text x="64" y="110" fontSize="9.5" fill="#14532d" fontFamily="monospace">
                     Height: 14.5 ft (&le; 16 ft max)
                   </text>
-                  <text x="64" y="128" fontSize="9.5" fill="#2e6b50" fontFamily="monospace">
+                  <text x="64" y="128" fontSize="9.5" fill="#14532d" fontFamily="monospace">
                     Drain Load: 22 + 12 = 34 units
                   </text>
                   <text x="64" y="146" fontSize="9.5" fill="#dc2626" fontFamily="monospace">
@@ -385,15 +381,15 @@ export const LandingView: React.FC<LandingViewProps> = ({
                     </text>
                   </g>
                   <g transform="translate(36, 56)">
-                    <circle cx="0" cy="0" r="10" fill="#2d6a4f" />
+                    <circle cx="0" cy="0" r="10" fill="#14532d" />
                     <text x="0" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffffff">
                       3
                     </text>
                   </g>
 
                   {/* Title block */}
-                  <rect x="330" y="190" width="72" height="52" fill="#f8f5ef" stroke="#8b6914" strokeWidth="1" />
-                  <text x="366" y="212" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1c1917" fontFamily="monospace">
+                  <rect x="330" y="190" width="72" height="52" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+                  <text x="366" y="212" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0f172a" fontFamily="monospace">
                     A-1 / A-3
                   </text>
                   <text x="366" y="229" textAnchor="middle" fontSize="8" fill="#5c6676">
@@ -490,144 +486,60 @@ export const LandingView: React.FC<LandingViewProps> = ({
           )}
 
           <div className="cb-loop-footer">
-            <span>
-              15 plan sheets &middot; 10 city items checked &middot; Every fix verified against real
-              drawings
+            <span className="cb-meta-sub">
+              15 sheets &middot; 10 items &middot; Verified citations
             </span>
+            <div className="cb-theatre-actions">
+              <button
+                type="button"
+                className="cb-btn cb-btn-primary cb-btn-sm cb-btn-ledge"
+                onClick={onRunLiveDemo}
+              >
+                <Play size={13} aria-hidden="true" />
+                Open Live Check
+              </button>
+              <button
+                type="button"
+                className="cb-btn cb-btn-outline cb-btn-sm"
+                onClick={onOpenShowcaseResults}
+              >
+                <Eye size={13} aria-hidden="true" />
+                View Ready Packet
+              </button>
+            </div>
           </div>
         </article>
-      </section>
-
-      {/* Interactive Live Scenario Theatre */}
-      <section id="demo" className="cb-section cb-section-narrow">
-        <div className="cb-card cb-theatre-card">
-          <div className="cb-theatre-grid">
-            <div className="cb-theatre-visual">
-              <img
-                src="./images/adu/adu-interior-cutaway.png"
-                alt="Isometric ADU floor plan cutaway showing plumbing, bath, kitchen, and structural framing"
-                width={240}
-                height={240}
-                loading="lazy"
-                decoding="async"
-                className="cb-cutaway-img"
-              />
-            </div>
-            <div className="cb-theatre-body">
-              <div className="cb-badge-row">
-                <span className="cb-badge cb-badge-moss">
-                  {project.permitNumber} &middot; Cycle {project.reviewCycle}
-                </span>
-                <span
-                  className={`cb-badge ${
-                    readiness.canResubmit ? 'cb-badge-moss' : 'cb-badge-coral'
-                  }`}
-                >
-                  {readiness.canResubmit
-                    ? `READY (${readiness.readinessScore}/100)`
-                    : `${readiness.blockerCount} OPEN BLOCKERS (${readiness.readinessScore}/100)`}
-                </span>
-              </div>
-              <h2 className="heading-card">
-                Placentia ADU Plan Check Example
-              </h2>
-              <p className="cb-body-muted">
-                {readiness.canResubmit ? (
-                  <>
-                    Pipe sizes ({readiness.plumbing.totalDfu}/{readiness.plumbing.drainCapacityDfu}{' '}
-                    units), yard slope (+{readiness.grading.minStepDownInches}&quot; drop), and
-                    patio fire safety all pass and are ready to share.
-                  </>
-                ) : (
-                  <>
-                    Inspect undersized 3&quot; sewer line ({readiness.plumbing.totalDfu}/
-                    {readiness.plumbing.drainCapacityDfu} units), backward slope (
-                    {readiness.grading.minStepDownInches}&quot;), and unrated patio ceiling.
-                  </>
-                )}
-              </p>
-              <div className="cb-theatre-actions">
-                <button
-                  type="button"
-                  className="cb-btn cb-btn-primary cb-btn-ledge"
-                  onClick={onRunLiveDemo}
-                >
-                  <Play size={14} aria-hidden="true" />
-                  Try Live Workspace
-                </button>
-                <button
-                  type="button"
-                  className="cb-btn cb-btn-outline cb-btn-squeeze"
-                  onClick={onOpenShowcaseResults}
-                >
-                  <Eye size={14} aria-hidden="true" />
-                  View Ready Packet
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* One Plan Set, Two Timelines Visual Comparison */}
       <section className="cb-section cb-section-narrow">
-        <h2 className="heading-section cb-center">One Plan Set, Two Timelines</h2>
-        <p className="cb-section-lead cb-center">
-          Catch missing notes and math errors before you apply instead of waiting months at city
-          hall.
-        </p>
+        <h2 className="heading-section cb-center">Months Saved Before City Counter</h2>
 
         <article className="cb-card cb-timeline-card">
           <div className="cb-timeline-track">
-            <div className="cb-track-label cb-text-coral">AT THE COUNTER TODAY</div>
+            <div className="cb-track-label cb-text-coral">STANDARD REVIEW</div>
             <div className="cb-track-nodes">
-              <div className="cb-t-node cb-t-fail">1st Application (Week 1)</div>
+              <div className="cb-t-node cb-t-fail">Submit (Wk 1)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-fail">Returned with Fixes (Mo 3)</div>
+              <div className="cb-t-node cb-t-fail">Corrections (Mo 3)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-fail">Missing Stamp / Slope (Mo 5)</div>
+              <div className="cb-t-node cb-t-fail">Re-check (Mo 5)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-fail">Approved ~ Month 6</div>
+              <div className="cb-t-node cb-t-fail">Approved (Mo 6)</div>
             </div>
           </div>
 
-          <div className="cb-timeline-track cb-mt-3">
-            <div className="cb-track-label cb-text-moss">WITH PERMITFLOW PRE-CHECK</div>
+          <div className="cb-timeline-track">
+            <div className="cb-track-label cb-text-moss">WITH PERMITFLOW</div>
             <div className="cb-track-nodes">
-              <div className="cb-t-node cb-t-pass">Instant Code Check (&lt;1s)</div>
+              <div className="cb-t-node cb-t-pass">Code Check (&lt;1s)</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-pass">All Checks Passed (100/100)</div>
+              <div className="cb-t-node cb-t-pass">100/100 Ready</div>
               <span className="cb-t-arrow" aria-hidden="true">&rarr;</span>
-              <div className="cb-t-node cb-t-pass">Smooth Approval (Mo 1 to 2)</div>
+              <div className="cb-t-node cb-t-pass">Approved (Mo 1 to 2)</div>
             </div>
           </div>
         </article>
-      </section>
-
-      {/* Built for Both Sides */}
-      <section className="cb-section cb-section-narrow">
-        <div className="cb-grid-2">
-          <article className="cb-card cb-border-moss">
-            <div className="cb-icon-title">
-              <Wrench size={18} className="cb-text-moss" aria-hidden="true" />
-              <h3 className="heading-card">Builders &amp; Contractors</h3>
-            </div>
-            <p className="cb-body-muted">
-              Double-check field measurements, assign team tasks in Jira, and prepare a clean city
-              reply letter.
-            </p>
-          </article>
-          <article className="cb-card cb-border-soil">
-            <div className="cb-icon-title">
-              <Landmark size={18} className="cb-text-soil" aria-hidden="true" />
-              <h3 className="heading-card">City Plan Reviewers</h3>
-            </div>
-            <p className="cb-body-muted">
-              Check pipe capacity, drainage slopes, fire details, and edit history in one clear
-              screen.
-            </p>
-          </article>
-        </div>
       </section>
 
       {/* Core Platform Capabilities */}
@@ -635,25 +547,23 @@ export const LandingView: React.FC<LandingViewProps> = ({
         <div className="cb-grid-3">
           <article className="cb-card">
             <Cpu size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">Real Math, Zero Guessing</h3>
-            <p className="cb-body-muted">
-              Pipe sizes, yard slopes, and fire spacing use real building formulas, never AI
-              guesswork.
+            <h3 className="heading-card cb-mt-1">Exact Code Math</h3>
+            <p className="cb-body-muted cb-mt-1">
+              Pipe loads, slopes, and fire rules run on verified formulas, never AI guesses.
             </p>
           </article>
           <article className="cb-card">
             <ShieldCheck size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">Built-In Approval Lock</h3>
-            <p className="cb-body-muted">
-              Keeps your Jira task locked until every drawing note, slope check, and stamp reaches
-              100/100.
+            <h3 className="heading-card cb-mt-1">Jira Approval Gate</h3>
+            <p className="cb-body-muted cb-mt-1">
+              Holds transition until every drawing note, calculation, and stamp hits 100/100.
             </p>
           </article>
           <article className="cb-card">
             <Database size={20} className="cb-text-moss" aria-hidden="true" />
-            <h3 className="heading-card">100% Inside Atlassian</h3>
-            <p className="cb-body-muted">
-              Runs right inside Jira, Confluence, and Rovo with no external servers or extra AI fees.
+            <h3 className="heading-card cb-mt-1">Native on Atlassian</h3>
+            <p className="cb-body-muted cb-mt-1">
+              Runs inside Jira, Confluence, and Rovo with zero external servers.
             </p>
           </article>
         </div>
@@ -663,24 +573,24 @@ export const LandingView: React.FC<LandingViewProps> = ({
       <section className="cb-section cb-section-narrow">
         <div className="cb-stats-4">
           <div>
-            <TrendingUp size={20} className="cb-text-moss cb-stat-icon" aria-hidden="true" />
+            <TrendingUp size={18} className="cb-text-moss cb-stat-icon" aria-hidden="true" />
             <p className="cb-stat-num">429,503</p>
-            <p className="cb-stat-label">CA ADU permits since 2018</p>
+            <p className="cb-stat-label">CA ADU permits</p>
           </div>
           <div>
-            <AlertTriangle size={20} className="cb-text-coral cb-stat-icon" aria-hidden="true" />
+            <AlertTriangle size={18} className="cb-text-coral cb-stat-icon" aria-hidden="true" />
             <p className="cb-stat-num">90%+</p>
-            <p className="cb-stat-label">get sent back for fixes</p>
+            <p className="cb-stat-label">returned for fixes</p>
           </div>
           <div>
-            <Search size={20} className="cb-text-soil cb-stat-icon" aria-hidden="true" />
-            <p className="cb-stat-num">24 / 24</p>
-            <p className="cb-stat-label">verified safety checks</p>
+            <Search size={18} className="cb-text-soil cb-stat-icon" aria-hidden="true" />
+            <p className="cb-stat-num">30 / 30</p>
+            <p className="cb-stat-label">automated checks</p>
           </div>
           <div>
-            <Compass size={20} className="cb-text-moss cb-stat-icon" aria-hidden="true" />
-            <p className="cb-stat-num">100% Private</p>
-            <p className="cb-stat-label">zero outside data sharing</p>
+            <Compass size={18} className="cb-text-moss cb-stat-icon" aria-hidden="true" />
+            <p className="cb-stat-num">Zero Egress</p>
+            <p className="cb-stat-label">Runs on Atlassian</p>
           </div>
         </div>
       </section>

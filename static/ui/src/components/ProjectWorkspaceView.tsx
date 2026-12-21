@@ -196,10 +196,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
 
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const subTabs: Array<{ key: ProjectSubTab; label: string }> = [
-    { key: 'gate', label: `City Checklist (${project.corrections.length})` },
-    { key: 'calculators', label: 'Site & Pipe Calculators' },
-    { key: 'security', label: 'Plan Sheets & History' },
-    { key: 'dossier', label: 'Final Packet & AI Tools' },
+    { key: 'gate', label: `Checklist (${project.corrections.length})` },
+    { key: 'calculators', label: 'Calculators' },
+    { key: 'security', label: 'Sheets & History' },
+    { key: 'dossier', label: 'Final Packet' },
   ];
 
   const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
@@ -232,10 +232,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         {dossierPreview.attestation && (
           <div className="cb-stream-head cb-no-border">
             <div>
-              <h3 className="heading-card">Signed Approval Proof (in-toto JSON)</h3>
+              <h3 className="heading-card">Signed Proof (in-toto)</h3>
               <p className="cb-meta-sub">
-                Sealed with HMAC-SHA256 &middot; Head:{' '}
-                <code>{dossierPreview.attestation.predicate.auditChainHeadHash.slice(0, 16)}...</code>
+                HMAC-SHA256 &middot;{' '}
+                <code>{dossierPreview.attestation.predicate.auditChainHeadHash.slice(0, 16)}</code>
               </p>
             </div>
             <button
@@ -244,14 +244,14 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               onClick={onDownloadAttestation}
             >
               <Download size={14} aria-hidden="true" />
-              Download Proof JSON
+              Download JSON
             </button>
           </div>
         )}
 
         {dossierPreview.policy && (
           <div>
-            <h3 className="heading-card cb-mb-2">Policy Rule Checks</h3>
+            <h3 className="heading-card cb-mb-3">Policy Rules</h3>
             <div className="cb-status-chips">
               {dossierPreview.policy.outcomes.map((rule) => (
                 <div
@@ -275,15 +275,15 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         {dossierPreview.revisionDiff && (
           <div>
             <div className="cb-stream-head cb-no-border">
-              <h3 className="heading-card">What Changed Since Start</h3>
+              <h3 className="heading-card">Revision Diff</h3>
               <span className="cb-badge cb-badge-moss cb-ml-auto">
-                +{dossierPreview.revisionDiff.addedLines} added / -{dossierPreview.revisionDiff.removedLines} removed
+                +{dossierPreview.revisionDiff.addedLines} / -{dossierPreview.revisionDiff.removedLines}
               </span>
             </div>
             {dossierPreview.revisionDiff.addedLines === 0 &&
             dossierPreview.revisionDiff.removedLines === 0 ? (
               <p className="cb-body-muted">
-                No changes from the starting state yet. Apply fixes or update calculators to see a live line-by-line diff.
+                No revisions applied yet.
               </p>
             ) : (
               <pre className="cb-diff-box" aria-label="Permit revision diff">
@@ -718,7 +718,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={() => onSeed('blocked')}
           >
-            Reset to Start
+            Reset
           </button>
           <button
             type="button"
@@ -726,10 +726,10 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={onApplyFieldPackage}
           >
-            Apply Verified Fixes (100/100)
+            Apply All Fixes
           </button>
           {data.issueKey ? (
-            <span className="cb-badge cb-badge-moss">Linked: {data.issueKey}</span>
+            <span className="cb-badge cb-badge-moss">Jira: {data.issueKey}</span>
           ) : (
             <button
               type="button"
@@ -737,7 +737,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               disabled={busy}
               onClick={onBindPermitIssue}
             >
-              Link Jira Issue
+              Link Jira
             </button>
           )}
           <button
@@ -746,7 +746,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={onSpawnSubtasks}
           >
-            Create Jira Tasks
+            Create Tasks
           </button>
           <button
             type="button"
@@ -754,7 +754,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             disabled={busy}
             onClick={onAskRovo}
           >
-            Ask AI Co-Pilot
+            Rovo AI
           </button>
         </div>
       </div>
@@ -765,8 +765,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           <img
             src="./images/adu/adu-modern-exterior.png"
             alt="Permit ADU miniature"
-            width={88}
-            height={88}
+            width={72}
+            height={72}
             decoding="async"
             className="cb-banner-thumb"
           />
@@ -775,8 +775,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               {project.permitNumber}: {project.address}, {project.city}
             </h1>
             <p className="cb-meta-sub">
-              {project.aduSummary} &middot; City of Placentia
-              {data.issueKey ? ` · Linked to ${data.issueKey}` : ' · Demo Mode'}
+              {project.aduSummary}
+              {data.issueKey ? ` · ${data.issueKey}` : ''}
             </p>
           </div>
         </div>
@@ -890,18 +890,13 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </article>
 
           <article className="cb-card">
-            <h2 className="heading-card">
-              {perspective === 'city'
-                ? 'Reviewer Checks & Safety Tests'
-                : 'Fix an Item & Test Safety Rules'}
+            <h2 className="heading-card cb-mb-3">
+              {perspective === 'city' ? 'Verify Item' : 'Resolve Item'}
             </h2>
-            <p className="cb-meta-sub cb-mb-3">
-              Update any item using real drawing pages, or test safety protections below.
-            </p>
             <div className="cb-form-grid">
               <div className="cb-field">
                 <label htmlFor="edit-item-select" className="cb-label">
-                  City Item #
+                  Item
                 </label>
                 <select
                   id="edit-item-select"
@@ -918,7 +913,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="edit-cited-sheets" className="cb-label">
-                  Matching Drawing Pages (from 15-page set)
+                  Plan Sheets
                 </label>
                 <input
                   id="edit-cited-sheets"
@@ -941,7 +936,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   );
                 }}
               >
-                Preset Item #4: 4&quot; ABS + 3/4&quot; Cu Meter
+                Preset #4: Drain &amp; Meter
               </button>
               <button
                 type="button"
@@ -954,17 +949,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   );
                 }}
               >
-                Preset Item #11: Pad Grades &amp; Slopes
+                Preset #11: Corner Slopes
               </button>
             </div>
             {selectedCorrection && (
               <p className="cb-meta-sub cb-mt-2">
-                <strong>City Note:</strong> {selectedCorrection.originalWording}
+                <strong>Requirement:</strong> {selectedCorrection.originalWording}
               </p>
             )}
             <div className="cb-field cb-mt-2">
               <label htmlFor="edit-resolution-notes" className="cb-label">
-                {perspective === 'city' ? 'City Reviewer Notes' : 'What Was Fixed'}
+                {perspective === 'city' ? 'Reviewer Note' : 'Resolution Note'}
               </label>
               <textarea
                 id="edit-resolution-notes"
@@ -982,7 +977,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 onClick={() => onSaveCorrection()}
               >
                 <ShieldCheck size={14} aria-hidden="true" />
-                Save &amp; Verify Fix
+                Save Fix
               </button>
               <button
                 type="button"
@@ -995,7 +990,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 }
               >
                 <ShieldAlert size={14} aria-hidden="true" />
-                Test Bad Input Block
+                Test Input Shield
               </button>
               <button
                 type="button"
@@ -1003,7 +998,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 disabled={busy}
                 onClick={() => onSaveCorrection(editNotes, ['Z99'])}
               >
-                Test Fake Page Block (Z99)
+                Test Invalid Sheet
               </button>
               <button
                 type="button"
@@ -1013,14 +1008,14 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                   onSetStage('results');
                 }}
               >
-                View Final Reply Packet
+                View Packet
               </button>
             </div>
           </article>
 
           <article className="cb-card">
-            <h2 className="heading-card">
-              City Review Items (click any page to view markups)
+            <h2 className="heading-card cb-mb-3">
+              City Review Items
             </h2>
             <div className="cb-table-wrap">
               <table className="cb-table">
@@ -1194,11 +1189,11 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           </article>
 
           <article className="cb-card">
-            <h2 className="heading-card">Yard Drainage Slope &amp; Patio Fire Safety</h2>
+            <h2 className="heading-card cb-mb-3">Yard Slope &amp; Patio Fire Safety</h2>
             <div className="cb-form-grid">
               <div className="cb-field">
                 <label htmlFor="calc-ffe" className="cb-label">
-                  House Floor Height (ft, target 103.1)
+                  Floor Height (ft)
                 </label>
                 <input
                   id="calc-ffe"
@@ -1213,7 +1208,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-ne" className="cb-label">
-                  NE Yard Height (ft, target 102.6)
+                  NE Corner (ft)
                 </label>
                 <input
                   id="calc-ne"
@@ -1228,7 +1223,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-nw" className="cb-label">
-                  NW Yard Height (ft, target 102.6)
+                  NW Corner (ft)
                 </label>
                 <input
                   id="calc-nw"
@@ -1243,7 +1238,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-se" className="cb-label">
-                  SE Yard Height (ft, target 102.5)
+                  SE Corner (ft)
                 </label>
                 <input
                   id="calc-se"
@@ -1258,7 +1253,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-sw" className="cb-label">
-                  SW Yard Height (ft, target 102.3)
+                  SW Corner (ft)
                 </label>
                 <input
                   id="calc-sw"
@@ -1273,7 +1268,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
               </div>
               <div className="cb-field">
                 <label htmlFor="calc-patio" className="cb-label">
-                  Patio Edge to Property Line (ft)
+                  Patio Setback (ft)
                 </label>
                 <input
                   id="calc-patio"
@@ -1318,8 +1313,8 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         <div role="tabpanel" aria-labelledby="ws-tab-security" className="cb-tab-stack">
           <div className="cb-grid-2">
             <article className="cb-card">
-              <h2 className="heading-card">
-                All {project.sheets.length} Plan Sheets (click any sheet to inspect)
+              <h2 className="heading-card cb-mb-3">
+                Plan Sheets ({project.sheets.length})
               </h2>
               <div className="cb-sheet-pills">
                 {project.sheets.map((s) => (
@@ -1336,14 +1331,16 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             </article>
 
             <article className="cb-card">
-              <h2 className="heading-card">Live Jira Updates</h2>
-              <p className="cb-body-muted">{data.teamworkGraph.note}</p>
-              <p className="cb-meta-sub cb-mt-1">
-                Live sync active &middot; Updates automatically across connected Jira views
+              <div className="cb-stream-head cb-no-border">
+                <h2 className="heading-card">Jira Live Sync</h2>
+                <span className="cb-badge cb-badge-moss cb-ml-auto">Connected</span>
+              </div>
+              <p className="cb-meta-sub">
+                Auto-syncs updates across Jira issue panels and team views.
               </p>
               {realtimeEvents.length > 0 && (
                 <ul className="cb-plain-list cb-mt-2">
-                  {realtimeEvents.map((ev, i) => (
+                  {realtimeEvents.slice(0, 4).map((ev, i) => (
                     <li key={i}>
                       <code>{ev}</code>
                     </li>
@@ -1355,17 +1352,19 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
 
           <article className="cb-card">
             <div className="cb-stream-head cb-no-border">
-              <h2 className="heading-card">
-                Protected Change History ({project.auditChain.length} Entries &middot;{' '}
-                {readiness.auditChainValid ? 'Verified' : 'Altered'})
-              </h2>
+              <h2 className="heading-card">Change History</h2>
+              <span
+                className={`cb-badge ${readiness.auditChainValid ? 'cb-badge-moss' : 'cb-badge-coral'}`}
+              >
+                {project.auditChain.length} entries &middot; {readiness.auditChainValid ? 'Verified' : 'Altered'}
+              </span>
               <button
                 type="button"
                 className="cb-btn cb-btn-danger cb-btn-sm cb-ml-auto"
                 disabled={busy}
                 onClick={onTamperDrill}
               >
-                Test Change Protection
+                Test Tamper Shield
               </button>
             </div>
             <div className="cb-table-wrap">
@@ -1404,30 +1403,20 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         <div role="tabpanel" aria-labelledby="ws-tab-dossier" className="cb-tab-stack">
           <article className="cb-card">
             <div className="cb-stream-head cb-no-border">
-              <h2 className="heading-card">Ready City Packet &amp; AI Assistant</h2>
+              <div>
+                <h2 className="heading-card">Confluence Packet &amp; Rovo MCP</h2>
+                <p className="cb-meta-sub">
+                  MCP Tool Link: <code>https://mcp.atlassian.com/forge/{appUuid}</code>
+                </p>
+              </div>
               <button
                 type="button"
                 className="cb-btn cb-btn-primary cb-btn-ledge cb-ml-auto"
                 disabled={busy}
                 onClick={onPublishDossier}
               >
-                Build &amp; Share to Confluence
+                Build &amp; Publish Packet
               </button>
-            </div>
-            <div className="cb-mcp-box">
-              <h3 className="heading-card">Connect Rovo &amp; AI Assistants</h3>
-              <ol className="cb-plain-list">
-                <li>
-                  Open <strong>Atlassian Admin &rarr; Apps &rarr; Sites &rarr; your site &rarr; Connected apps</strong>.
-                </li>
-                <li>
-                  Pick <strong>PermitFlow</strong> and turn on{' '}
-                  <strong>Expose tools to AI assistants</strong>.
-                </li>
-                <li>
-                  Tool Link: <code>https://mcp.atlassian.com/forge/{appUuid}</code>
-                </li>
-              </ol>
             </div>
           </article>
 

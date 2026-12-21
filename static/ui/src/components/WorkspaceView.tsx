@@ -29,10 +29,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
   return (
     <div className="cb-workspace-wrap animate-fade-up">
       <div className="cb-center-head">
-        <h1 className="heading-display">Who are you testing as?</h1>
+        <h1 className="heading-display">Select Role</h1>
         <p className="cb-section-lead">
-          Pick a view to try PermitFlow on{' '}
-          <strong>{project.permitNumber}</strong> ({project.address}, {project.city})
+          Permit <strong>{project.permitNumber}</strong> &middot; {project.address}, {project.city}
         </p>
       </div>
 
@@ -54,7 +53,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <h2 className="heading-card">City Reviewer</h2>
           </div>
           <p className="cb-body-muted">
-            Check building math, review state ADU rules, and hold final approval until fixes pass.
+            Verify calculations, state ADU rules, and hold approval until all fixes pass.
           </p>
           <div className="cb-persona-meta">
             <p className="cb-meta-strong">1232 N Jefferson ADU &middot; {project.permitNumber}</p>
@@ -98,7 +97,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({
             <h2 className="heading-card">Contractor</h2>
           </div>
           <p className="cb-body-muted">
-            Confirm yard slopes &amp; pipe sizes, fix city notes, and download your ready reply packet.
+            Enter site measurements, clear city comments, and export the final packet.
           </p>
           <div className="cb-persona-meta">
             <p className="cb-meta-strong">1232 N Jefferson ADU &middot; {project.permitNumber}</p>

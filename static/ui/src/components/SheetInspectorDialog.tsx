@@ -119,34 +119,34 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
               aria-label={`${sheet.discipline} sheet schematic for Sheet ${sheet.sheetId} (${sheet.title})`}
               className="cb-sheet-svg"
             >
-              <rect x="8" y="8" width="624" height="194" rx="6" fill="none" stroke="#c6d9c0" strokeWidth="1.5" />
+              <rect x="8" y="8" width="624" height="194" rx="6" fill="none" stroke="#cbd5e1" strokeWidth="1.4" />
               {/* Title block bottom-right */}
-              <rect x="470" y="138" width="154" height="56" fill="#f8f5ef" stroke="#8b6914" strokeWidth="1" />
-              <text x="480" y="158" fontSize="11" fontWeight="700" fill="#1c1917" fontFamily="monospace">
+              <rect x="470" y="138" width="154" height="56" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+              <text x="480" y="158" fontSize="11" fontWeight="700" fill="#0f172a" fontFamily="monospace">
                 SHEET {sheet.sheetId} (PG {sheet.pageNumber})
               </text>
-              <text x="480" y="175" fontSize="9.5" fill="#5c6676" fontFamily="sans-serif">
+              <text x="480" y="175" fontSize="9.5" fill="#475569" fontFamily="sans-serif">
                 {sheet.discipline}
               </text>
-              <text x="480" y="188" fontSize="8.5" fill="#2d6a4f" fontFamily="sans-serif">
+              <text x="480" y="188" fontSize="8.5" fill="#14532d" fontFamily="sans-serif">
                 PERMIT #J25-434
               </text>
 
               {/* ADU plan box & patio projection outline */}
-              <rect x="44" y="34" width="240" height="136" fill="rgba(45,106,79,0.04)" stroke="#2d6a4f" strokeWidth="1.4" strokeDasharray={sheet.sheetId === 'A1.1' ? '5 3' : undefined} />
-              <rect x="284" y="64" width="54" height="72" fill="rgba(242,139,110,0.08)" stroke="#f28b6e" strokeWidth="1.4" strokeDasharray="4 2" />
-              <text x="64" y="60" fontSize="10.5" fontWeight="700" fill="#2d6a4f" fontFamily="sans-serif">
+              <rect x="44" y="34" width="240" height="136" fill="rgba(20,83,45,0.04)" stroke="#14532d" strokeWidth="1.4" strokeDasharray={sheet.sheetId === 'A1.1' ? '5 3' : undefined} />
+              <rect x="284" y="64" width="54" height="72" fill="#fffbeb" stroke="#d97706" strokeWidth="1.4" strokeDasharray="4 2" />
+              <text x="64" y="60" fontSize="10.5" fontWeight="700" fill="#14532d" fontFamily="sans-serif">
                 600 SQ FT DETACHED ADU
               </text>
-              <text x="64" y="78" fontSize="9" fill="#5c6676" fontFamily="monospace">
+              <text x="64" y="78" fontSize="9" fill="#475569" fontFamily="monospace">
                 FLOOR 103.10&apos; &middot; 4&quot; DRAIN PIPE (34 UNITS)
               </text>
-              <text x="292" y="103" fontSize="9" fontWeight="700" fill="#8b6914" fontFamily="sans-serif">
+              <text x="292" y="103" fontSize="9" fontWeight="700" fill="#92400e" fontFamily="sans-serif">
                 6&apos;x4&apos; PATIO
               </text>
               {annotations.slice(0, 3).map((ann, idx) => (
                 <g key={ann.itemNumber + idx} transform={`translate(${76 + idx * 124}, ${126 + (idx % 2) * 18})`}>
-                  <circle cx="0" cy="0" r="10" fill="#2d6a4f" />
+                  <circle cx="0" cy="0" r="10" fill="#14532d" />
                   <text x="0" y="3.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffffff">
                     {ann.itemNumber}
                   </text>
@@ -187,7 +187,7 @@ export const SheetInspectorDialog: React.FC<SheetInspectorDialogProps> = ({
             </div>
             {linkedCorrections.length === 0 ? (
               <p className="cb-body-muted">
-                Reference sheet in your 15-page plan set with no open city comments on this page.
+                No open review items on this sheet.
               </p>
             ) : (
               <ul className="cb-plain-list">

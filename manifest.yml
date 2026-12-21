@@ -1,5 +1,5 @@
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/e2465cb3-b3aa-4331-890e-bf8b2ffaa5b9
   runtime:
     name: nodejs24.x
     architecture: arm64
@@ -24,7 +24,8 @@ modules:
   jira:workflowValidator:
     - key: permitflow-resubmit-gate
       name: PermitFlow Engineering & Citation Gate
-      description: Blocks Jira workflow transitions when deterministic plumbing DFU, grading slope, fire separation, stamp, or sheet citation checks fail.
+      description: Blocks Jira workflow transitions when deterministic plumbing DFU,
+        grading slope, fire separation, stamp, or sheet citation checks fail.
       function: validator-fn
 
   rovo:mcp:
@@ -54,7 +55,9 @@ modules:
   rovo:agent:
     - key: permitflow-copilot
       name: PermitFlow Plan-Check Co-Pilot
-      description: Audits AEC municipal building permit corrections, CPC plumbing DFU capacity, CRC grading/fire rules, and California ADU preemption with verified sheet citations.
+      description: Audits AEC municipal building permit corrections, CPC plumbing DFU
+        capacity, CRC grading/fire rules, and California ADU preemption with
+        verified sheet citations.
       prompt: |
         You are PermitFlow, the Municipal Plan-Check & Code Compliance Co-Pilot for Jira and Rovo.
         Always call PermitFlow deterministic actions (`audit-permit-cycle`, `verify-plumbing-dfu`, `verify-grading-drainage`, `verify-fire-separation`, `resolve-correction-item`, `generate-resubmittal-dossier`) before reporting DFU utilization, corner drainage slopes, fire ratings, or resubmittal eligibility.
@@ -78,7 +81,9 @@ modules:
       name: Audit permit cycle
       function: audit-permit-fn
       actionVerb: GET
-      description: Returns deterministic engineering readiness score, active gate blockers, SHA-256 chain status, valid plan sheets, and open correction items for the permit or Jira issue.
+      description: Returns deterministic engineering readiness score, active gate
+        blockers, SHA-256 chain status, valid plan sheets, and open correction
+        items for the permit or Jira issue.
       inputs:
         issueKey:
           title: Jira Issue Key
@@ -95,7 +100,8 @@ modules:
       name: Verify CPC plumbing DFU
       function: verify-plumbing-fn
       actionVerb: GET
-      description: Computes CPC Table 702.1 Drainage Fixture Units, pipe capacity utilization, and water meter margin.
+      description: Computes CPC Table 702.1 Drainage Fixture Units, pipe capacity
+        utilization, and water meter margin.
       inputs:
         existingDrainSizeInches:
           title: Drain Size Inches
@@ -137,7 +143,8 @@ modules:
       name: Verify CRC drainage grades
       function: verify-grading-fn
       actionVerb: GET
-      description: Checks CRC R401.3 corner step-down heights and 5% landscape / 2% hardscape slopes away from the foundation.
+      description: Checks CRC R401.3 corner step-down heights and 5% landscape / 2%
+        hardscape slopes away from the foundation.
       inputs:
         finishedFloorElevationFt:
           title: Finished Floor Elevation (ft)
@@ -169,7 +176,8 @@ modules:
       name: Verify CRC R302.1 fire rating
       function: verify-fire-fn
       actionVerb: GET
-      description: Evaluates CRC R302.1 fire separation wall/projection requirements and Gov. Code 66314(d)(12) sprinkler rules.
+      description: Evaluates CRC R302.1 fire separation wall/projection requirements
+        and Gov. Code 66314(d)(12) sprinkler rules.
       inputs:
         wallDistanceFt:
           title: Wall Distance (ft)
@@ -185,7 +193,8 @@ modules:
           title: 1-Hr Soffit Provided
           type: boolean
           required: false
-          description: Whether 1-hour fire protection (e.g. 5/8" Type X gypsum) is detailed on underside
+          description: Whether 1-hour fire protection (e.g. 5/8" Type X gypsum) is
+            detailed on underside
         primaryHasFireSprinklers:
           title: Primary Sprinklers Present
           type: boolean
@@ -196,7 +205,8 @@ modules:
       name: Resolve correction item
       function: resolve-item-fn
       actionVerb: UPDATE
-      description: Updates a plan-check correction item with verified sheet citations and prompt-injection screening.
+      description: Updates a plan-check correction item with verified sheet citations
+        and prompt-injection screening.
       inputs:
         itemNumber:
           title: Correction Item Number
@@ -228,7 +238,8 @@ modules:
       name: Generate resubmittal dossier
       function: dossier-fn
       actionVerb: GET
-      description: Generates the complete cited municipal response letter and readiness report Markdown dossier.
+      description: Generates the complete cited municipal response letter and
+        readiness report Markdown dossier.
       inputs:
         issueKey:
           title: Jira Issue Key

@@ -4,6 +4,7 @@ import { evaluateFireSeparation } from '../engine/fireSeparation';
 import { evaluateGradingDrainage } from '../engine/gradingDrainage';
 import { evaluatePlumbingHydraulics } from '../engine/plumbingHydraulic';
 import { appendAuditEvent } from '../engine/security';
+import { formatZodError, UpdateCorrectionInputSchema } from '../engine/schemas';
 import { PermitDomainError, PermitService } from '../engine/service';
 import type {
   CorrectionStatus,
@@ -110,17 +111,29 @@ resolver.define('applyVerifiedFieldPackage', async ({ payload, context }) => {
 });
 
 resolver.define('updateCorrectionItem', async ({ payload, context }) => {
-  const projectId = String(payload?.projectId ?? 'placentia-j25-434');
+  const parsed = UpdateCorrectionInputSchema.safeParse({
+    projectId: payload?.projectId ?? 'placentia-j25-434',
+    itemNumber: payload?.itemNumber,
+    status: payload?.status ?? 'VERIFIED',
+    resolutionNotes: payload?.resolutionNotes ?? '',
+    citedSheets: Array.isArray(payload?.citedSheets) ? payload.citedSheets.map(String) : [],
+  });
+  if (!parsed.success) {
+    return {
+      ok: false,
+      code: 'INVALID_INPUT',
+      error: `Invalid input: ${formatZodError(parsed.error)}`,
+    };
+  }
+  const { projectId, itemNumber, status, resolutionNotes, citedSheets } = parsed.data;
   const actor = (context as Record<string, any>)?.accountId ?? 'Panel User';
   try {
     const { project, readiness } = await makeService().updateCorrectionItem({
       projectId,
-      itemNumber: String(payload?.itemNumber ?? ''),
-      status: String(payload?.status ?? 'VERIFIED') as CorrectionStatus,
-      resolutionNotes: String(payload?.resolutionNotes ?? ''),
-      citedSheets: Array.isArray(payload?.citedSheets)
-        ? payload.citedSheets.map(String)
-        : [],
+      itemNumber,
+      status: status as CorrectionStatus,
+      resolutionNotes,
+      citedSheets,
       actor,
     });
 

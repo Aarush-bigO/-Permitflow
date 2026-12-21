@@ -1,4 +1,7 @@
+import { buildComplianceAttestation, type InTotoComplianceAttestation } from './attestation';
 import { evaluatePermitReadiness, validateCitedSheets } from './closureGate';
+import { evaluateDeclarativePolicy, type DeclarativeRuleOutcome } from './declarativeRules';
+import { buildDossierRevisionDiff } from './dossierDiff';
 import { composeResubmittalDossier, type ResubmittalDossier } from './resubmittalComposer';
 import {
   appendAuditEvent,
@@ -288,5 +291,27 @@ export class PermitService {
       throw new PermitDomainError('PROJECT_NOT_FOUND', `Missing project ${projectId}`);
     }
     return composeResubmittalDossier(project);
+  }
+
+  async buildComplianceExtras(projectId: string): Promise<{
+    revisionDiff: { patch: string; addedLines: number; removedLines: number };
+    attestation: InTotoComplianceAttestation;
+    policy: {
+      outcomes: DeclarativeRuleOutcome[];
+      blockers: DeclarativeRuleOutcome[];
+      gateUnlocked: boolean;
+    };
+  }> {
+    const project = await this.store.getProject(projectId);
+    if (!project) {
+      throw new PermitDomainError('PROJECT_NOT_FOUND', `Missing project ${projectId}`);
+    }
+    const baseline = createPlacentiaProject('blocked', project.jiraIssueKey);
+    const policy = await evaluateDeclarativePolicy(project);
+    return {
+      revisionDiff: buildDossierRevisionDiff(baseline, project),
+      attestation: buildComplianceAttestation(project),
+      policy,
+    };
   }
 }

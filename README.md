@@ -6,7 +6,7 @@
 [![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge_nodejs24.x-0052CC?logo=atlassian&logoColor=white)](https://developer.atlassian.com/platform/forge/)
 [![Runs on Atlassian](https://img.shields.io/badge/Runs_on_Atlassian-Zero_External_Egress-1F845A)](https://developer.atlassian.com/platform/forge/runs-on-atlassian/)
 [![Rovo & MCP](https://img.shields.io/badge/Rovo-Agent_%2B_Skill_%2B_MCP-6554C0)](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/)
-[![Tests](https://img.shields.io/badge/Vitest-24_Passing-2EA44F)](#verification--tests)
+[![Tests](https://img.shields.io/badge/Vitest-30_Passing-2EA44F)](#quick-start--verification-1-minute-local-build)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Built for **Atlassian Codegeist 2026** (**Apps for Specialized Industries** + **Best App with Atlassian MCP**, **Best Agents**, and **Best Teamwork Graph Integration**).
@@ -61,7 +61,8 @@ flowchart LR
 | **Fire Separation** (`fireSeparation.ts`) | **CRC R302.1 Table R302.1(1)** (`< 3 ft`, `3–5 ft`, `>= 5 ft`), covered patio projection distance, `5/8" Type X` 1-hr underside soffit detail, opening limits (`0%` / `<= 25%`), and `Gov. Code § 66314(d)(12)` sprinkler isolation. | Prevents misapplying sprinkler exemptions to bypass passive 1-hour fire-rating details. |
 | **State Preemption Audit** (`statePreemption.ts`) | **Gov. Code §§ 66310–66342** + Placentia `Ord. O-2025-05` audit: `<= 750 sq ft` impact-fee exemption (`§ 66311.5`), `<= 800 sq ft` floor (`§ 66323`), `4 ft` setback ceiling, height limits (`16/18/20/25 ft`), owner-occupancy preemption, 15-day completeness & 60-day clocks, and `2025 CBC` cycle notices. | Surfaces statutory conflicts and municipal review SLA clocks automatically. |
 | **Workflow & Citation Gate** (`closureGate.ts`, `workflowValidator.ts`) | Cross-checks all cited sheets against the active **15-sheet Placentia manifest (`CS..T-3`)**, checks **B&P Code `5536.1 / 5802 / 6735`** stamps & **ASCE 7-16 §30.11** patio bracing, and computes a **`0–100` Readiness Score**. | Native **`jira:workflowValidator`** blocks transition to `Ready for Resubmittal` while blockers > `0`. |
-| **Security & Tamper Ledger** (`security.ts`) | Scans untrusted text for instruction overrides, `<IMPORTANT>`/`<SYSTEM>` spoofing, XSS, and hidden zero-width Unicode smuggling (`SECURITY_GUARD_REFUSED`), wraps raw municipal quotes in `untrustedDataOnly`, and hashes every mutation into a canonical **SHA-256 chain**. | One-click **Tamper Detection Drill** catches historical ledger forgery immediately. |
+| **Security & Tamper Ledger** (`security.ts`, `attestation.ts`) | Scans untrusted text for instruction overrides, `<IMPORTANT>`/`<SYSTEM>` spoofing, XSS, and hidden zero-width Unicode smuggling (`SECURITY_GUARD_REFUSED`), validates inputs with **Zod** (`schemas.ts`), wraps raw quotes in `untrustedDataOnly`, and signs every event in an **HMAC-SHA256 + per-event nonce** SHA-256 chain plus an **`in-toto` Statement v1** attestation. | One-click **Change Protection Test** catches ledger forgery or nonce replay immediately. |
+| **Declarative Rules & Revision Diff** (`declarativeRules.ts`, `dossierDiff.ts`) | Evaluates auditable, zero-`eval` JSON building-code rules via **`json-rules-engine`** and computes unified line-by-line review diffs via **`jsdiff`**. | Shows cities exact **Before vs After** changes and downloadable proof JSON inside `Final Packet`. |
 
 ---
 
@@ -87,7 +88,7 @@ flowchart LR
 ## Repository Structure
 
 ```text
-├── .github/workflows/ci.yml        # Automated Node 24 CI (typecheck, UI build, 24 tests)
+├── .github/workflows/ci.yml        # Automated Node 24 CI (typecheck, UI build, 30 tests)
 ├── manifest.yml                    # Forge modules, scopes, sql, realtime, rovo:mcp/agent/skill
 ├── skills/permit-code-auditor/     # Rovo Skill + 41 CA HCD / Placentia / building-code guides
 ├── src/
@@ -114,7 +115,7 @@ cd -Permitflow
 # Install root backend/test deps and Custom UI deps
 npm run setup
 
-# Run TypeScript check, build React Custom UI, and execute all 24 Vitest specs
+# Run TypeScript check, build React Custom UI, and execute all 30 Vitest specs
 npm run build
 ```
 

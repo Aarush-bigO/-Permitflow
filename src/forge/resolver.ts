@@ -294,7 +294,10 @@ resolver.define('publishConfluenceDossier', async ({ payload, context }) => {
   const issueKey = getContextIssueKey(context as Record<string, any>);
   const service = makeService();
   const { project } = await service.getOrSeedDefault(projectId, issueKey);
-  const dossier = await service.buildResubmittalDossier(project.projectId);
+  const [dossier, extras] = await Promise.all([
+    service.buildResubmittalDossier(project.projectId),
+    service.buildComplianceExtras(project.projectId),
+  ]);
   const result = await publishDossierToConfluence(project, dossier);
 
   if (result.published) {
@@ -306,7 +309,7 @@ resolver.define('publishConfluenceDossier', async ({ payload, context }) => {
       canResubmit: dossier.canResubmit,
     });
   }
-  return { ...result, dossier };
+  return { ...result, dossier: { ...dossier, ...extras } };
 });
 
 resolver.define('simulateTamperCheck', async ({ payload }) => {

@@ -538,6 +538,21 @@ export const App: React.FC = () => {
     setBanner({ kind: 'ok', text: `Downloaded ${filename} bundle.` });
   };
 
+  const handleDownloadAttestation = () => {
+    if (!dossierPreview?.attestation) return;
+    const filename = `PermitFlow-${data?.project.permitNumber ?? 'J25-434'}-Attestation.json`;
+    const blob = new Blob([JSON.stringify(dossierPreview.attestation, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBanner({ kind: 'ok', text: `Downloaded signed proof ${filename}.` });
+  };
+
   if (!data) {
     return (
       <div className="bg-permitflow-gradient bg-topo-lines">
@@ -732,6 +747,7 @@ export const App: React.FC = () => {
               onTamperDrill={handleTamperDrill}
               onPublishDossier={() => void handlePublishDossier()}
               onDownloadBundle={handleDownloadBundle}
+              onDownloadAttestation={handleDownloadAttestation}
             />
           </Suspense>
         )}

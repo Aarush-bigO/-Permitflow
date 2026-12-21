@@ -1,7 +1,7 @@
 export type AppView = 'landing' | 'workspace' | 'project' | 'results';
 export type PerspectiveMode = 'contractor' | 'city';
 export type ProjectSubTab = 'gate' | 'calculators' | 'security' | 'dossier';
-export type DossierDocTab = 'letter' | 'scope' | 'report';
+export type DossierDocTab = 'letter' | 'scope' | 'report' | 'proof';
 
 export interface CheckFinding {
   code: string;
@@ -172,4 +172,43 @@ export interface DossierBundle {
   responseLetterMd: string;
   professionalScopeMd: string;
   correctionsReportMd: string;
+  revisionDiff?: {
+    patch: string;
+    addedLines: number;
+    removedLines: number;
+  };
+  policy?: {
+    outcomes: Array<{
+      ruleName: string;
+      type: string;
+      citation: string;
+      message: string;
+    }>;
+    blockers: Array<{
+      ruleName: string;
+      type: string;
+      citation: string;
+      message: string;
+    }>;
+    gateUnlocked: boolean;
+  };
+  attestation?: {
+    _type: string;
+    subject: Array<{ name: string; digest: { sha256: string } }>;
+    predicateType: string;
+    predicate: {
+      permitNumber: string;
+      readinessScore: number;
+      canResubmit: boolean;
+      blockerCount: number;
+      auditChainLength: number;
+      auditChainValid: boolean;
+      auditChainHeadHash: string;
+      generatedAt: string;
+    };
+    signature: {
+      algorithm: string;
+      value: string;
+    };
+  };
 }

@@ -251,15 +251,18 @@ async function handleResolver(
 
     case 'publishConfluenceDossier': {
       await service.getOrSeedDefault(projectId);
-      const dossier = await service.buildResubmittalDossier(projectId);
+      const [dossier, extras] = await Promise.all([
+        service.buildResubmittalDossier(projectId),
+        service.buildComplianceExtras(projectId),
+      ]);
       broadcastSse({
         eventType: 'CONFLUENCE_PUBLISHED',
         summary: 'Generated local permit response packet preview.',
       });
       return {
         published: false,
-        note: 'Generated full citation-backed Resubmittal Dossier below (connect Forge site to publish directly to Confluence Cloud).',
-        dossier,
+        note: 'Generated full citation-backed packet, revision diff, and signed proof below (connect Forge site to publish to Confluence Cloud).',
+        dossier: { ...dossier, ...extras },
       };
     }
 

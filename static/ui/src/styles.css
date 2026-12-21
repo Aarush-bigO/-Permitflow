@@ -2111,3 +2111,33 @@ button.cb-finding-row:hover {
     transition: none;
   }
 }
+
+/* === Changes & Proof Revision Diff === */
+.cb-diff-box {
+  background: #f8f7f3;
+  border: 1px solid #d9d6cc;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-height: 360px;
+  margin: 8px 0 0;
+}
+
+.cb-diff-line {
+  display: block;
+  white-space: pre;
+  color: #334155;
+}
+
+.cb-diff-add {
+  background: rgba(45, 106, 79, 0.12);
+  color: #1a4231;
+}
+
+.cb-diff-del {
+  background: rgba(220, 38, 38, 0.1);
+  color: #991b1b;
+}

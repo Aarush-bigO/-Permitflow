@@ -105,6 +105,7 @@ interface ProjectWorkspaceViewProps {
   onTamperDrill: () => void;
   onPublishDossier: () => void;
   onDownloadBundle: () => void;
+  onDownloadAttestation: () => void;
   phaseIndex: number;
 }
 
@@ -162,6 +163,7 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
   onTamperDrill,
   onPublishDossier,
   onDownloadBundle,
+  onDownloadAttestation,
   phaseIndex,
 }) => {
   const { project, readiness } = data;
@@ -219,6 +221,93 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
         ? dossierPreview.professionalScopeMd
         : dossierPreview.correctionsReportMd
     : '';
+
+  const renderProofPanel = () => {
+    if (!dossierPreview?.policy && !dossierPreview?.revisionDiff && !dossierPreview?.attestation) {
+      return <p className="cb-body-muted">Building change summary and signed proof...</p>;
+    }
+    const diffLines = dossierPreview.revisionDiff?.patch.split('\n') ?? [];
+    return (
+      <div className="cb-tab-stack">
+        {dossierPreview.attestation && (
+          <div className="cb-stream-head cb-no-border">
+            <div>
+              <h3 className="heading-card">Signed Approval Proof (in-toto JSON)</h3>
+              <p className="cb-meta-sub">
+                Sealed with HMAC-SHA256 &middot; Head:{' '}
+                <code>{dossierPreview.attestation.predicate.auditChainHeadHash.slice(0, 16)}...</code>
+              </p>
+            </div>
+            <button
+              type="button"
+              className="cb-btn cb-btn-primary cb-btn-sm cb-ml-auto"
+              onClick={onDownloadAttestation}
+            >
+              <Download size={14} aria-hidden="true" />
+              Download Proof JSON
+            </button>
+          </div>
+        )}
+
+        {dossierPreview.policy && (
+          <div>
+            <h3 className="heading-card cb-mb-2">Policy Rule Checks</h3>
+            <div className="cb-status-chips">
+              {dossierPreview.policy.outcomes.map((rule) => (
+                <div
+                  key={rule.ruleName}
+                  className={`cb-status-chip ${rule.type === 'BLOCKER' ? 'cb-chip-coral' : 'cb-chip-moss'}`}
+                >
+                  {rule.type === 'BLOCKER' ? (
+                    <ShieldAlert size={14} aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 size={14} aria-hidden="true" />
+                  )}
+                  <span>
+                    <strong>{rule.citation}:</strong> {rule.message}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {dossierPreview.revisionDiff && (
+          <div>
+            <div className="cb-stream-head cb-no-border">
+              <h3 className="heading-card">What Changed Since Start</h3>
+              <span className="cb-badge cb-badge-moss cb-ml-auto">
+                +{dossierPreview.revisionDiff.addedLines} added / -{dossierPreview.revisionDiff.removedLines} removed
+              </span>
+            </div>
+            {dossierPreview.revisionDiff.addedLines === 0 &&
+            dossierPreview.revisionDiff.removedLines === 0 ? (
+              <p className="cb-body-muted">
+                No changes from the starting state yet. Apply fixes or update calculators to see a live line-by-line diff.
+              </p>
+            ) : (
+              <pre className="cb-diff-box" aria-label="Permit revision diff">
+                {diffLines.slice(0, 120).map((line, idx) => {
+                  const cls =
+                    line.startsWith('+') && !line.startsWith('+++')
+                      ? 'cb-diff-add'
+                      : line.startsWith('-') && !line.startsWith('---')
+                        ? 'cb-diff-del'
+                        : '';
+                  return (
+                    <span key={idx} className={`cb-diff-line ${cls}`}>
+                      {line}
+                      {'\n'}
+                    </span>
+                  );
+                })}
+              </pre>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // ── Stage 1: Ready Package Summary Card ──
   if (stage === 'ready') {
@@ -481,6 +570,16 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
           >
             Compliance Report
           </button>
+          <button
+            type="button"
+            role="tab"
+            id="doc-tab-proof"
+            aria-selected={dossierTab === 'proof'}
+            className="cb-editorial-tab"
+            onClick={() => onSetDossierTab('proof')}
+          >
+            Changes &amp; Proof
+          </button>
         </div>
 
         <div className="cb-results-grid">
@@ -490,7 +589,9 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
             aria-labelledby={`doc-tab-${dossierTab}`}
             tabIndex={0}
           >
-            {activeDossierText ? (
+            {dossierTab === 'proof' ? (
+              renderProofPanel()
+            ) : activeDossierText ? (
               <MarkdownProse markdown={activeDossierText} />
             ) : (
               <p className="cb-body-muted">Building your permit packet...</p>
@@ -1360,8 +1461,17 @@ export const ProjectWorkspaceView: React.FC<ProjectWorkspaceViewProps> = ({
                 >
                   Compliance Report
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={dossierTab === 'proof'}
+                  className="cb-editorial-tab"
+                  onClick={() => onSetDossierTab('proof')}
+                >
+                  Changes &amp; Proof
+                </button>
               </div>
-              <MarkdownProse markdown={activeDossierText} />
+              {dossierTab === 'proof' ? renderProofPanel() : <MarkdownProse markdown={activeDossierText} />}
             </article>
           )}
         </div>

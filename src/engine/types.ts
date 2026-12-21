@@ -129,6 +129,8 @@ export interface AuditEvent {
   detail: string;
   prevHash: string;
   hash: string;
+  nonce?: string;
+  hmac?: string;
 }
 
 export interface PermitProject {

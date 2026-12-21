@@ -143,8 +143,8 @@ export class PermitService {
       status: params.status,
       resolutionNotes: secCheck.sanitizedText,
       affectedSheets:
-        params.citedSheets.length > 0
-          ? params.citedSheets
+        sheetCheck.normalizedSheets.length > 0
+          ? sheetCheck.normalizedSheets
           : updatedCorrections[idx].affectedSheets,
       verifiedBy:
         params.status === 'VERIFIED' || params.status === 'CLOSED'

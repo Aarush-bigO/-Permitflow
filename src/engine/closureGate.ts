@@ -10,27 +10,52 @@ import type {
 } from './types';
 
 /**
+ * Normalizes messy sheet references (e.g. "Sheet A-1", "a01", "t 1") into a
+ * canonical comparison key while preserving decimal sub-sheets (e.g. "A1.1", "AIA.1").
+ */
+export function normalizeSheetId(raw: string): string {
+  const stripped = raw
+    .trim()
+    .replace(/^(?:sheets?|sh\.?|pages?|pg\.?)\s+/i, '')
+    .replace(/[\s_-]+/g, '')
+    .toUpperCase();
+  return stripped.replace(/^([A-Z]+)0+(\d+(?:\.\d+)?)$/, '$1$2');
+}
+
+/**
  * Verifies every referenced sheet ID exists in the active project's Sheet Manifest
  * (prevents hallucinated or stale callout references before resubmittal).
  */
 export function validateCitedSheets(
   citedSheets: string[],
   manifest: SheetEntry[],
-): { valid: boolean; invalidSheets: string[] } {
-  const known = new Set(manifest.map((s) => s.sheetId.toUpperCase()));
+): { valid: boolean; invalidSheets: string[]; normalizedSheets: string[] } {
+  const canonicalByKey = new Map<string, string>();
+  for (const s of manifest) {
+    canonicalByKey.set(normalizeSheetId(s.sheetId), s.sheetId);
+  }
   const invalidSheets: string[] = [];
+  const normalizedSheets: string[] = [];
   for (const sheet of citedSheets) {
     const trimmed = sheet.trim();
-    if (!trimmed || trimmed.toLowerCase() === 'all sheets') {
+    if (!trimmed) {
       continue;
     }
-    if (!known.has(trimmed.toUpperCase())) {
+    if (trimmed.toLowerCase() === 'all sheets') {
+      normalizedSheets.push('All Sheets');
+      continue;
+    }
+    const matched = canonicalByKey.get(normalizeSheetId(trimmed));
+    if (!matched) {
       invalidSheets.push(trimmed);
+    } else if (!normalizedSheets.includes(matched)) {
+      normalizedSheets.push(matched);
     }
   }
   return {
     valid: invalidSheets.length === 0,
     invalidSheets,
+    normalizedSheets,
   };
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   evaluatePermitReadiness,
+  normalizeSheetId,
   validateCitedSheets,
 } from '../src/engine/closureGate';
 import { evaluateFireSeparation } from '../src/engine/fireSeparation';
@@ -216,6 +217,58 @@ describe('Sheet Citation Guard, SHA-256 Chain & Prompt-Injection Defense', () =>
     const check = validateCitedSheets(['A1', 'S3', 'A99', 'M-1'], PLACENTIA_SHEETS);
     expect(check.valid).toBe(false);
     expect(check.invalidSheets).toEqual(['A99', 'M-1']);
+  });
+
+  it('normalizes messy sheet references back to canonical manifest IDs', () => {
+    expect(normalizeSheetId('Sheet A-1')).toBe('A1');
+    expect(normalizeSheetId('a01')).toBe('A1');
+    expect(normalizeSheetId(' Pg. aia.2 ')).toBe('AIA.2');
+    const check = validateCitedSheets(
+      ['Sheet A-1', 'a01', ' t1 ', 'sheet s 3', 'a1.1'],
+      PLACENTIA_SHEETS,
+    );
+    expect(check.valid).toBe(true);
+    expect(check.invalidSheets).toEqual([]);
+    expect(check.normalizedSheets).toEqual(['A1', 'T-1', 'S3', 'A1.1']);
+  });
+
+  it('detects HMAC-SHA256 forgery and replayed nonces in the audit chain', () => {
+    const secret = 'test-hmac-secret';
+    let chain = appendAuditEvent(
+      [],
+      {
+        actor: 'tester',
+        action: 'CREATE',
+        detail: 'init',
+        timestamp: '2026-02-01T00:00:00.000Z',
+      },
+      { hmacSecret: secret },
+    );
+    chain = appendAuditEvent(
+      chain,
+      {
+        actor: 'tester',
+        action: 'SIGN',
+        detail: 'pe stamp',
+        timestamp: '2026-02-01T01:00:00.000Z',
+      },
+      { hmacSecret: secret },
+    );
+    expect(chain[0].nonce).toBeTruthy();
+    expect(chain[0].hmac).toBeTruthy();
+    expect(chain[0].nonce).not.toBe(chain[1].nonce);
+    expect(verifyAuditChain(chain, { hmacSecret: secret }).valid).toBe(true);
+    expect(verifyAuditChain(chain, { hmacSecret: 'wrong-secret' })).toEqual({
+      valid: false,
+      brokenAtSeq: 1,
+    });
+
+    const replayed = [...chain];
+    replayed[1] = { ...replayed[1], nonce: replayed[0].nonce };
+    expect(verifyAuditChain(replayed, { hmacSecret: secret })).toEqual({
+      valid: false,
+      brokenAtSeq: 2,
+    });
   });
 
   it('detects prompt injection, hidden zero-width smuggling & XSS payloads', () => {

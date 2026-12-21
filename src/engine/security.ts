@@ -85,18 +85,38 @@ export function sha256Hex(input: string): string {
   return crypto.createHash('sha256').update(input, 'utf8').digest('hex');
 }
 
+export function hmacSha256Hex(secret: string, input: string): string {
+  return crypto.createHmac('sha256', secret).update(input, 'utf8').digest('hex');
+}
+
+function getAuditHmacSecret(override?: string): string {
+  return override || process.env.PERMITFLOW_AUDIT_HMAC_SECRET || 'permitflow-local-dev-hmac-key';
+}
+
+function safeHexEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
 const GENESIS_HASH = '0'.repeat(64);
 
+export interface AuditChainOptions {
+  hmacSecret?: string;
+}
+
 /**
- * Appends a tamper-evident SHA-256 hash-chained audit record to an existing ledger.
+ * Appends a tamper-evident SHA-256 hash-chained, HMAC-SHA256 signed audit record
+ * with a unique per-event nonce (replay protection) to an existing ledger.
  */
 export function appendAuditEvent(
   chain: AuditEvent[],
   params: { actor: string; action: string; detail: string; timestamp?: string },
+  options?: AuditChainOptions,
 ): AuditEvent[] {
   const prevHash = chain.length > 0 ? chain[chain.length - 1].hash : GENESIS_HASH;
   const seq = chain.length + 1;
   const timestamp = params.timestamp ?? new Date().toISOString();
+  const nonce = crypto.randomBytes(16).toString('hex');
   const payload = canonicalJson({
     seq,
     timestamp,
@@ -106,6 +126,7 @@ export function appendAuditEvent(
     prevHash,
   });
   const hash = sha256Hex(payload);
+  const hmac = hmacSha256Hex(getAuditHmacSecret(options?.hmacSecret), `${hash}:${nonce}`);
   return [
     ...chain,
     {
@@ -116,18 +137,28 @@ export function appendAuditEvent(
       detail: params.detail,
       prevHash,
       hash,
+      nonce,
+      hmac,
     },
   ];
 }
 
 /**
- * Verifies cryptographic continuity and integrity across the entire audit chain.
+ * Verifies cryptographic continuity, HMAC-SHA256 signatures, and nonce uniqueness
+ * across the entire audit chain. Legacy records without nonce/hmac remain valid
+ * if their SHA-256 hash link is intact.
  */
-export function verifyAuditChain(chain: AuditEvent[]): {
+export function verifyAuditChain(
+  chain: AuditEvent[],
+  options?: AuditChainOptions,
+): {
   valid: boolean;
   brokenAtSeq?: number;
 } {
+  const secret = getAuditHmacSecret(options?.hmacSecret);
+  const seenNonces = new Set<string>();
   let expectedPrev = GENESIS_HASH;
+
   for (let i = 0; i < chain.length; i += 1) {
     const ev = chain[i];
     if (ev.seq !== i + 1 || ev.prevHash !== expectedPrev) {
@@ -143,8 +174,18 @@ export function verifyAuditChain(chain: AuditEvent[]): {
         prevHash: ev.prevHash,
       }),
     );
-    if (recomputed !== ev.hash) {
+    if (!safeHexEqual(recomputed, ev.hash)) {
       return { valid: false, brokenAtSeq: ev.seq };
+    }
+    if (ev.nonce !== undefined || ev.hmac !== undefined) {
+      if (!ev.nonce || !ev.hmac || seenNonces.has(ev.nonce)) {
+        return { valid: false, brokenAtSeq: ev.seq };
+      }
+      const expectedHmac = hmacSha256Hex(secret, `${ev.hash}:${ev.nonce}`);
+      if (!safeHexEqual(expectedHmac, ev.hmac)) {
+        return { valid: false, brokenAtSeq: ev.seq };
+      }
+      seenNonces.add(ev.nonce);
     }
     expectedPrev = ev.hash;
   }
